@@ -35,6 +35,29 @@ La aplicación queda en `http://localhost:3001`.
 
 La interfaz solo oculta lo que un rol no puede usar; quien autoriza cada petición es la API.
 
+## Pruebas
+
+| Comando | Qué hace | Requiere |
+|---|---|---|
+| `npm test` | Pruebas unitarias y de componentes (Vitest y Testing Library) | Nada |
+| `npm run test:cov` | Las mismas, con reporte de cobertura | Nada |
+| `npm run test:e2e` | Pruebas de extremo a extremo (Playwright), en escritorio y móvil | La API en ejecución |
+
+Antes de las pruebas E2E por primera vez, instala el navegador:
+
+```bash
+npx playwright install chromium
+```
+
+Las pruebas E2E cargan el seed y crean sus propios usuarios, así que deben usarse contra una base de desarrollo. Toman la API de `API_URL` y las credenciales de `E2E_SEED_KEY`, `E2E_ADMIN_EMAIL` y `E2E_ADMIN_PASSWORD`; sin esas variables usan los valores de ejemplo del `.env.example` de la API.
+
+## Pipeline
+
+`.github/workflows/ci.yml` se ejecuta en cada push y pull request:
+
+1. **Calidad:** lint, tipos, pruebas unitarias con cobertura y build.
+2. **E2E:** solo si lo anterior pasa. Levanta PostgreSQL y la API de [MealMap26](https://github.com/mealmap26/MealMap26) y corre Playwright. Si falla, guarda el reporte como artefacto.
+
 ## Scripts
 
 | Comando | Qué hace |
@@ -43,3 +66,4 @@ La interfaz solo oculta lo que un rol no puede usar; quien autoriza cada petici�
 | `npm run build` | Compilación de producción |
 | `npm run start` | Sirve la compilación |
 | `npm run lint` | Análisis estático |
+| `npm run typecheck` | Verificación de tipos |
