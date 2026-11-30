@@ -1,7 +1,8 @@
-name: CI
+name: CI/CD
 
 # En cada push y pull request: lint, tipos, pruebas unitarias y build; después, las pruebas
 # de extremo a extremo contra la API real de MealMap con una base de datos vacía.
+# En main, si todo pasa, se despliega a producción en Vercel (ver docs/DESPLIEGUE.md).
 on:
   push:
     branches: ['**']
@@ -117,3 +118,65 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  deploy:
+    name: Despliegue a Vercel
+    needs: [quality, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Dos despliegues a producción no deben pisarse
+    concurrency:
+      group: deploy-production
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_CLI: vercel@68.0.0
+
+    steps:
+      - name: Comprobar los secretos
+        id: config
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::Faltan los secretos de Vercel: se omite el despliegue."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 24
+
+      - name: Descargar la configuración del proyecto
+        if: steps.config.outputs.ready == 'true'
+        run: npx --yes "$VERCEL_CLI" pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      # Sin API_URL el proxy apuntaría a localhost y la aplicación publicada no funcionaría
+      - name: Comprobar la URL de la API
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          if ! grep -qE '^API_URL="?https://' .vercel/.env.production.local; then
+            echo "::error::Define API_URL (https://...) en las variables de producción del proyecto de Vercel."
+            exit 1
+          fi
+
+      - name: Compilar
+        if: steps.config.outputs.ready == 'true'
+        run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
+
+      - name: Publicar
+        id: deploy
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          url=$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
