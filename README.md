@@ -57,6 +57,7 @@ Las pruebas E2E cargan el seed y crean sus propios usuarios, así que deben usar
 
 1. **Calidad:** lint, tipos, pruebas unitarias con cobertura y build.
 2. **E2E:** solo si lo anterior pasa. Levanta PostgreSQL y la API de [MealMap26](https://github.com/mealmap26/MealMap26) y corre Playwright. Si falla, guarda el reporte como artefacto.
+3. **Despliegue:** en `main`, si lo anterior pasa, publica en Vercel. Configuración en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
 ## Scripts
 
