@@ -20,8 +20,9 @@ export const useRecipesStore = createResourceStore<RecipeSummary, RecipeInput>(
   '/recipes',
 );
 
-export const catalogStores = [
-  useCategoriesStore,
-  useIngredientsStore,
-  useRecipesStore,
-];
+// Deja los tres stores como al arrancar; lo usan las pruebas entre un caso y otro
+export function resetCatalogStores() {
+  useCategoriesStore.setState(useCategoriesStore.getInitialState(), true);
+  useIngredientsStore.setState(useIngredientsStore.getInitialState(), true);
+  useRecipesStore.setState(useRecipesStore.getInitialState(), true);
+}
