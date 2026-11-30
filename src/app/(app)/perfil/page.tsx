@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ROLE_LABELS } from '@/lib/navigation';
 import { useAuthStore } from '@/stores/auth-store';
+import { TwoFactorCard } from './TwoFactorCard';
 
 export default function ProfilePage() {
   const user = useAuthStore((state) => state.user);
@@ -20,6 +21,7 @@ export default function ProfilePage() {
           {ROLE_LABELS[user.role]}
         </p>
       </section>
+      <TwoFactorCard />
       <Button variant="secondary" onClick={() => void logout()}>
         <LogOut aria-hidden className="size-5" />
         Cerrar sesión
