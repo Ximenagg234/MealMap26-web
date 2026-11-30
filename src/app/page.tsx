@@ -22,7 +22,10 @@ export default function WelcomePage() {
               Registra tu nevera, define tus metas de macros y recibe un plan
               semanal con su lista de compras.
             </p>
-            <Link href="/login" className={buttonStyles('primary')}>
+            <Link href="/registro" className={buttonStyles('primary')}>
+              Crear cuenta
+            </Link>
+            <Link href="/login" className={buttonStyles('secondary')}>
               Iniciar sesión
             </Link>
           </section>

@@ -9,10 +9,11 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { ApiError } from '@/lib/api';
+import { emailSchema } from '@/lib/validation';
 import { useAuthStore } from '@/stores/auth-store';
 
 const schema = z.object({
-  email: z.string().trim().pipe(z.email('Escribe un correo válido')),
+  email: emailSchema,
   password: z.string().min(1, 'Escribe tu contraseña'),
   totpCode: z
     .string()

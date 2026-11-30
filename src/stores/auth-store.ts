@@ -10,6 +10,7 @@ type AuthState = {
   token: string | null;
   user: SessionUser | null;
   login: (credentials: Credentials) => Promise<void>;
+  register: (credentials: Credentials) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -27,6 +28,15 @@ export const useAuthStore = create<AuthState>()(
         const user = readToken(accessToken);
         if (!user) throw new Error('El servidor devolvió un token inválido.');
         set({ token: accessToken, user });
+      },
+
+      // La API no entrega token al registrar, así que se inicia sesión a continuación
+      async register(credentials) {
+        await apiRequest('/auth/register', {
+          method: 'POST',
+          body: credentials,
+        });
+        await get().login(credentials);
       },
 
       async logout() {
