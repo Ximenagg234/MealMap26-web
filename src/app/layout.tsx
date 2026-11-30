@@ -14,7 +14,8 @@ const fraunces = Fraunces({
 
 export const metadata: Metadata = {
   title: 'MealMap',
-  description: 'Planifica tus comidas con lo que tienes y compra solo lo necesario.',
+  description:
+    'Planifica tus comidas con lo que tienes y compra solo lo necesario.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
