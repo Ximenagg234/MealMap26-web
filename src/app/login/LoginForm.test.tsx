@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAuthStore } from '@/stores/auth-store';
 import { fakeToken, jsonResponse, mockFetch } from '@/test/helpers';
 import { LoginForm } from './LoginForm';
 
@@ -69,5 +70,17 @@ describe('LoginForm', () => {
     expect(String(fetchMock.mock.calls[1][1]?.body)).toContain(
       '"totpCode":"123456"',
     );
+  });
+
+  it('usa un mensaje genérico ante un fallo inesperado', async () => {
+    const original = useAuthStore.getState().login;
+    useAuthStore.setState({ login: () => Promise.reject('fallo') });
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos iniciar sesión.',
+    );
+    useAuthStore.setState({ login: original });
   });
 });

@@ -1,0 +1,24 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import RootLayout, { metadata } from './layout';
+
+vi.mock('next/font/google', () => ({
+  Fraunces: () => ({ variable: 'font-display' }),
+  Plus_Jakarta_Sans: () => ({ variable: 'font-body' }),
+}));
+
+describe('RootLayout', () => {
+  it('declara el idioma, las fuentes y el contenido', () => {
+    const html = renderToStaticMarkup(
+      <RootLayout params={Promise.resolve({})}>contenido</RootLayout>,
+    );
+
+    expect(html).toContain('lang="es"');
+    expect(html).toContain('class="font-body font-display"');
+    expect(html).toContain('contenido');
+  });
+
+  it('define el título de la aplicación', () => {
+    expect(metadata.title).toBe('MealMap');
+  });
+});

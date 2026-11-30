@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAuthStore } from '@/stores/auth-store';
 import { fakeToken, jsonResponse, mockFetch } from '@/test/helpers';
 import { RegisterForm } from './RegisterForm';
 
@@ -51,5 +52,17 @@ describe('RegisterForm', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'El email ya está registrado',
     );
+  });
+
+  it('usa un mensaje genérico ante un fallo inesperado', async () => {
+    const original = useAuthStore.getState().register;
+    useAuthStore.setState({ register: () => Promise.reject('fallo') });
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos crear tu cuenta.',
+    );
+    useAuthStore.setState({ register: original });
   });
 });

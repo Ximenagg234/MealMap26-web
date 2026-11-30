@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mockFetch, jsonResponse, signIn } from '@/test/helpers';
+import * as authStore from '@/stores/auth-store';
 import { useAuthStore } from '@/stores/auth-store';
 import { GuestOnly } from './GuestOnly';
 import { RequireSession } from './RequireSession';
@@ -16,6 +17,16 @@ describe('RequireSession', () => {
 
     expect(router.replace).toHaveBeenCalledWith('/login');
     expect(screen.queryByText('privado')).not.toBeInTheDocument();
+  });
+
+  it('espera a leer la sesión guardada antes de decidir', () => {
+    const ready = vi.spyOn(authStore, 'useSessionReady').mockReturnValue(false);
+
+    render(<RequireSession>privado</RequireSession>);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando');
+    expect(router.replace).not.toHaveBeenCalled();
+    ready.mockRestore();
   });
 
   it('muestra el contenido con sesión', () => {

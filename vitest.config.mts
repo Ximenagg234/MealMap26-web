@@ -16,6 +16,8 @@ export default defineConfig({
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/test/**', 'src/**/*.test.{ts,tsx}'],
       reporter: ['text', 'text-summary'],
+      // El pipeline falla si algo queda sin cubrir
+      thresholds: { 100: true },
     },
   },
 });

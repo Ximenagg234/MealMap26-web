@@ -1,4 +1,6 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { fakeToken, jsonResponse, mockFetch, signIn } from '@/test/helpers';
 import { authRequest, useAuthStore, useSessionReady } from './auth-store';
@@ -64,6 +66,29 @@ describe('estado de sesión', () => {
 
     expect(result.current).toBe(true);
   });
+
+  it('se actualiza cuando termina de leer la sesión', async () => {
+    const hydrated = vi
+      .spyOn(useAuthStore.persist, 'hasHydrated')
+      .mockReturnValue(false);
+    const { result } = renderHook(() => useSessionReady());
+    expect(result.current).toBe(false);
+
+    hydrated.mockRestore();
+    await act(async () => {
+      await useAuthStore.persist.rehydrate();
+    });
+
+    expect(result.current).toBe(true);
+  });
+
+  it('en el servidor la sesión nunca está lista', () => {
+    function Probe() {
+      return createElement('p', null, String(useSessionReady()));
+    }
+
+    expect(renderToString(createElement(Probe))).toContain('false');
+  });
 });
 
 describe('authRequest', () => {
@@ -76,6 +101,14 @@ describe('authRequest', () => {
     expect(fetchMock.mock.calls[0][1]?.headers).toEqual({
       Authorization: `Bearer ${session().token}`,
     });
+  });
+
+  it('sin sesión no envía el encabezado', async () => {
+    const fetchMock = mockFetch(jsonResponse([]));
+
+    await authRequest('/recipes');
+
+    expect(fetchMock.mock.calls[0][1]?.headers).toEqual({});
   });
 
   it('cierra la sesión si la API responde 401', async () => {
