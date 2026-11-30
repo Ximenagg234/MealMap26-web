@@ -53,7 +53,7 @@ test('una categoría repetida muestra el error de la API', async ({ page }) => {
   await page.getByLabel('Nombre').fill('Desayuno');
   await page.getByRole('button', { name: 'Guardar' }).click();
 
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.locator('form').getByRole('alert')).toBeVisible();
   await expect(page.getByLabel('Nombre')).toBeVisible();
 });
 
