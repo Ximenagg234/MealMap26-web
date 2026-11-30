@@ -1,5 +1,16 @@
 import type { Metadata } from 'next';
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
+
+const jakarta = Plus_Jakarta_Sans({
+  variable: '--font-jakarta',
+  subsets: ['latin'],
+});
+
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
+  subsets: ['latin'],
+});
 
 export const metadata: Metadata = {
   title: 'MealMap',
@@ -8,8 +19,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="es">
-      <body>{children}</body>
+    <html lang="es" className={`${jakarta.variable} ${fraunces.variable}`}>
+      <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );
 }

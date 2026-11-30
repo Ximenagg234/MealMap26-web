@@ -1,1 +1,87 @@
 @import 'tailwindcss';
+
+/* Paleta de DESIGN.md. Los componentes usan solo los tokens semánticos de abajo. */
+:root {
+  --brand-lime-500: #a8e05a;
+  --brand-lime-300: #cff08f;
+  --brand-lime-100: #eef8da;
+  --brand-lime-700: #5e8f1e;
+  --accent-berry-700: #7a0f3f;
+  --accent-amber-500: #f5b301;
+  --accent-red-500: #e5484d;
+  --ink-900: #14181b;
+  --ink-700: #2b3135;
+  --ink-500: #5b656b;
+  --ink-300: #a9b1b6;
+  --surface-0: #ffffff;
+  --surface-50: #f7f9f4;
+  --surface-200: #e6ebe1;
+
+  --bg: var(--surface-50);
+  --card: var(--surface-0);
+  --text: var(--ink-900);
+  --muted: var(--ink-500);
+  --border: var(--surface-200);
+  --primary: var(--brand-lime-500);
+  --on-primary: var(--ink-900);
+  --soft: var(--brand-lime-100);
+  --focus: var(--brand-lime-700);
+  --danger: #b4232a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--ink-900);
+    --card: var(--ink-700);
+    --text: var(--surface-50);
+    --muted: var(--ink-300);
+    --border: #3b4348;
+    --soft: #26301c;
+    --focus: var(--brand-lime-500);
+    --danger: #ff8a8e;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-soft: var(--soft);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+  --color-hero: var(--ink-900);
+  --color-hero-muted: var(--ink-300);
+  --color-on-hero: var(--surface-0);
+
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-fraunces);
+
+  --radius-button: 16px;
+  --radius-card: 24px;
+  --radius-sheet: 32px;
+  --shadow-soft: 0 8px 24px rgb(20 24 27 / 8%);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
