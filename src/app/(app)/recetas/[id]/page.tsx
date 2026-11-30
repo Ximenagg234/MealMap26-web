@@ -1,0 +1,85 @@
+'use client';
+
+import { ArrowLeft, Clock, Users } from 'lucide-react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { MacroBadges } from '@/components/recipes/MacroBadges';
+import { Alert } from '@/components/ui/Alert';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { formatNumber, type RecipeDetail } from '@/lib/catalog';
+import { authRequest } from '@/stores/auth-store';
+import { errorMessage } from '@/stores/create-resource-store';
+
+export default function RecipeDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    authRequest<RecipeDetail>(`/recipes/${id}`)
+      .then(setRecipe)
+      .catch((cause) => setError(errorMessage(cause)));
+  }, [id]);
+
+  return (
+    <>
+      <Link href="/recetas" className="flex items-center gap-2 font-semibold">
+        <ArrowLeft aria-hidden className="size-5" />
+        Volver a recetas
+      </Link>
+      {error && <Alert message={error} />}
+      {!recipe && !error && (
+        <p role="status" className="text-muted">
+          Cargando…
+        </p>
+      )}
+      {recipe && (
+        <>
+          <PageHeader
+            title={recipe.name}
+            description={recipe.description ?? undefined}
+          />
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+            <span>{recipe.category.name}</span>
+            <span className="flex items-center gap-1">
+              <Clock aria-hidden className="size-4" />
+              {recipe.prepTimeMinutes} min
+            </span>
+            <span className="flex items-center gap-1">
+              <Users aria-hidden className="size-4" />
+              {recipe.servingSize} porciones
+            </span>
+          </p>
+          <section aria-labelledby="macros" className="flex flex-col gap-2">
+            <h2 id="macros" className="font-semibold">
+              Macros por porción
+            </h2>
+            <MacroBadges macros={recipe} />
+          </section>
+          <section
+            aria-labelledby="ingredientes"
+            className="flex flex-col gap-2"
+          >
+            <h2 id="ingredientes" className="font-semibold">
+              Ingredientes
+            </h2>
+            <ul className="divide-y divide-border rounded-card bg-card px-4 shadow-soft">
+              {recipe.ingredients.map((line) => (
+                <li
+                  key={line.ingredientId}
+                  className="flex justify-between py-3"
+                >
+                  <span>{line.name}</span>
+                  <span className="text-muted">
+                    {formatNumber(line.quantity)} {line.unit}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+    </>
+  );
+}

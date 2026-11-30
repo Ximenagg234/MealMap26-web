@@ -1,0 +1,104 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import type { Ingredient } from '@/lib/catalog';
+import { chicken, rice } from '@/test/fixtures';
+import { IngredientPicker } from './IngredientPicker';
+
+const broccoli: Ingredient = { ...chicken, id: 'ing-3', name: 'Brócoli' };
+const milk: Ingredient = { ...chicken, id: 'ing-4', name: 'Leche' };
+const all = [chicken, rice, broccoli, milk];
+
+function setup(selected: string[] = [], disabled = false) {
+  const onToggle = vi.fn();
+  render(
+    <IngredientPicker
+      ingredients={all}
+      selectedIds={new Set(selected)}
+      disabled={disabled}
+      onToggle={onToggle}
+    />,
+  );
+  return onToggle;
+}
+
+describe('IngredientPicker', () => {
+  it('muestra una tarjeta por alimento y marca los seleccionados', () => {
+    setup([rice.id]);
+
+    expect(
+      screen.getByRole('button', { name: rice.name, pressed: true }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: chicken.name, pressed: false }),
+    ).toBeVisible();
+  });
+
+  it('avisa qué alimento se tocó', async () => {
+    const onToggle = setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Brócoli' }));
+
+    expect(onToggle).toHaveBeenCalledWith(broccoli);
+  });
+
+  it('bloquea las tarjetas mientras se guarda', () => {
+    setup([], true);
+
+    expect(screen.getByRole('button', { name: 'Brócoli' })).toBeDisabled();
+  });
+
+  it('busca sin importar tildes ni mayúsculas', async () => {
+    setup();
+
+    await userEvent.type(screen.getByRole('searchbox'), 'BROCOLI');
+
+    expect(screen.getByRole('button', { name: 'Brócoli' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: chicken.name }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('avisa si nada coincide', async () => {
+    setup();
+
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+
+    expect(
+      screen.getByText('No encontramos alimentos con ese filtro.'),
+    ).toBeVisible();
+  });
+
+  it('filtra por tipo de alimento', async () => {
+    setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Proteínas' }));
+    expect(screen.getByRole('button', { name: chicken.name })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Brócoli' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Frescos' }));
+    expect(screen.getByRole('button', { name: 'Brócoli' })).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Lácteos y huevos' }),
+    );
+    expect(screen.getByRole('button', { name: 'Leche' })).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Despensa' }));
+    expect(screen.getByRole('button', { name: rice.name })).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Todos' }));
+    for (const { name } of all) {
+      expect(screen.getByRole('button', { name })).toBeVisible();
+    }
+  });
+
+  it('el filtro "Mi nevera" solo deja lo seleccionado', async () => {
+    setup([milk.id]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mi nevera' }));
+
+    expect(screen.getByRole('button', { name: 'Leche' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: chicken.name })).toBeNull();
+  });
+});
