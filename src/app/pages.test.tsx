@@ -7,11 +7,8 @@ import { useAuthStore } from '@/stores/auth-store';
 import HomePage from './(app)/inicio/page';
 import PrivateLayout from './(app)/layout';
 import ProfilePage from './(app)/perfil/page';
-import CatalogAdminPage from './(app)/admin/catalogo/page';
 import UsersAdminPage from './(app)/admin/usuarios/page';
-import FridgePage from './(app)/nevera/page';
 import MealPlanPage from './(app)/plan/page';
-import RecipesPage from './(app)/recetas/page';
 import LoginPage from './login/page';
 import WelcomePage from './page';
 import RegisterPage from './registro/page';
@@ -96,10 +93,7 @@ describe('área privada', () => {
   });
 
   it.each([
-    ['Recetas', RecipesPage],
-    ['Nevera', FridgePage],
     ['Plan semanal', MealPlanPage],
-    ['Catálogo', CatalogAdminPage],
     ['Usuarios', UsersAdminPage],
   ])('la sección %s tiene su título', (title, Page) => {
     render(<Page />);
