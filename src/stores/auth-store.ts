@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { apiRequest } from '@/lib/api';
+import { ApiError, apiRequest, type RequestOptions } from '@/lib/api';
 import { readToken, type SessionUser } from '@/lib/jwt';
 
 type Credentials = { email: string; password: string; totpCode?: string };
@@ -43,6 +43,23 @@ export const useAuthStore = create<AuthState>()(
     { name: 'mealmap-session' },
   ),
 );
+
+// Petición con el token de la sesión. Es la que deben usar las pantallas protegidas:
+// si la API rechaza el token, la sesión se cierra y la guarda redirige al inicio de sesión.
+export async function authRequest<T>(
+  path: string,
+  options: Omit<RequestOptions, 'token'> = {},
+): Promise<T> {
+  const { token } = useAuthStore.getState();
+  try {
+    return await apiRequest<T>(path, { ...options, token: token ?? undefined });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      useAuthStore.setState({ token: null, user: null });
+    }
+    throw error;
+  }
+}
 
 // En el servidor no hay localStorage: esto indica cuándo la sesión guardada ya se leyó
 export function useSessionReady(): boolean {
