@@ -45,3 +45,20 @@ export function mockFetch(...responses: Response[]) {
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
+
+type Handler = Response | ((init?: RequestInit) => Response);
+
+// Sustituye fetch por rutas "MÉTODO /ruta": sirve cuando varias peticiones salen a la vez
+export function routeFetch(routes: Record<string, Handler>) {
+  const fetchMock = vi.fn<typeof fetch>((input, init) => {
+    const path = String(input).replace('/backend', '');
+    const key = `${init?.method ?? 'GET'} ${path}`;
+    const handler = routes[key];
+    if (!handler) return Promise.reject(new Error(`Sin ruta para ${key}`));
+    return Promise.resolve(
+      typeof handler === 'function' ? handler(init) : handler.clone(),
+    );
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
