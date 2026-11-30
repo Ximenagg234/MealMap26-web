@@ -1,15 +1,14 @@
 'use client';
 
-import { Plus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { IngredientPicker } from '@/components/fridge/IngredientPicker';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
 import { DataState } from '@/components/ui/DataState';
-import { Notice } from '@/components/ui/Notice';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SelectField } from '@/components/ui/SelectField';
+import type { Ingredient } from '@/lib/catalog';
 import { useIngredientsStore } from '@/stores/catalog-stores';
 import { errorMessage } from '@/stores/create-resource-store';
 import { useFridgeStore } from '@/stores/fridge-store';
@@ -21,11 +20,10 @@ const MISSING_OPTIONS = [0, 1, 2, 3, 4, 5].map((count) => ({
 
 export default function FridgePage() {
   const fridge = useFridgeStore();
-  const ingredients = useIngredientsStore((state) => state.items);
-  const loadIngredients = useIngredientsStore((state) => state.load);
+  const catalog = useIngredientsStore();
+  const { items: ingredients, load: loadIngredients } = catalog;
   const { load, loadSuggestions } = fridge;
 
-  const [selected, setSelected] = useState('');
   const [maxMissing, setMaxMissing] = useState('0');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,9 +39,6 @@ export default function FridgePage() {
   }, [loadSuggestions, maxMissing, fridge.items]);
 
   const inFridge = new Set(fridge.items.map((item) => item.ingredientId));
-  const available = ingredients
-    .filter((ingredient) => !inFridge.has(ingredient.id))
-    .map(({ id, name }) => ({ value: id, label: name }));
 
   const act = async (action: () => Promise<void>, success: string) => {
     setBusy(true);
@@ -59,10 +54,10 @@ export default function FridgePage() {
     }
   };
 
-  const add = async () => {
-    await act(() => fridge.add(selected), 'Ingrediente agregado a tu nevera');
-    setSelected('');
-  };
+  const toggle = ({ id, name }: Ingredient) =>
+    inFridge.has(id)
+      ? act(() => fridge.remove(id), `${name} salió de tu nevera`)
+      : act(() => fridge.add(id), `${name} se agregó a tu nevera`);
 
   return (
     <>
@@ -70,61 +65,38 @@ export default function FridgePage() {
         title="Nevera"
         description="Tus ingredientes y qué cocinar con ellos"
       />
-      {message && <Notice message={message} />}
+      {/* El éxito se ve en la tarjeta y en el contador; el aviso es para lectores de pantalla */}
+      <p role="status" className="sr-only">
+        {message}
+      </p>
       {error && <Alert message={error} />}
 
-      <section aria-labelledby="agregar" className="flex flex-col gap-3">
-        <h2 id="agregar" className="font-semibold">
-          Agregar ingrediente
-        </h2>
-        <SelectField
-          label="Ingrediente"
-          placeholder="Elige un ingrediente"
-          options={available}
-          value={selected}
-          onChange={(event) => setSelected(event.target.value)}
-        />
-        <Button disabled={!selected} loading={busy} onClick={add}>
-          <Plus aria-hidden className="size-5" />
-          Agregar a la nevera
-        </Button>
-      </section>
-
       <section aria-labelledby="contenido" className="flex flex-col gap-3">
-        <h2 id="contenido" className="font-semibold">
-          En tu nevera
+        <h2 id="contenido" className="text-lg font-semibold">
+          ¿Qué tienes ya?
         </h2>
+        <p className="text-sm text-muted">
+          Toca un alimento para ponerlo en tu nevera o quitarlo. Tienes{' '}
+          {fridge.items.length}{' '}
+          {fridge.items.length === 1 ? 'ingrediente' : 'ingredientes'}.
+        </p>
         <DataState
-          status={fridge.status}
-          error={fridge.error}
-          isEmpty={fridge.items.length === 0}
-          emptyTitle="Tu nevera está vacía"
-          emptyDescription="Agrega ingredientes para recibir sugerencias."
-          onRetry={() => void load()}
+          status={catalog.status === 'ready' ? fridge.status : catalog.status}
+          error={catalog.status === 'error' ? catalog.error : fridge.error}
+          isEmpty={ingredients.length === 0}
+          emptyTitle="No hay ingredientes"
+          emptyDescription="El catálogo todavía no tiene alimentos."
+          onRetry={() => {
+            void load();
+            void loadIngredients('');
+          }}
         >
-          <ul className="flex flex-wrap gap-2">
-            {fridge.items.map((item) => (
-              <li
-                key={item.ingredientId}
-                className="flex items-center gap-1 rounded-full bg-soft py-1 pr-1 pl-4"
-              >
-                {item.name}
-                <button
-                  type="button"
-                  aria-label={`Quitar ${item.name}`}
-                  className="grid size-9 place-items-center rounded-full hover:bg-card"
-                  onClick={() =>
-                    act(
-                      () => fridge.remove(item.ingredientId),
-                      `${item.name} salió de tu nevera`,
-                    )
-                  }
-                >
-                  <X aria-hidden className="size-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <IngredientPicker
+            ingredients={ingredients}
+            selectedIds={inFridge}
+            disabled={busy}
+            onToggle={toggle}
+          />
         </DataState>
       </section>
 

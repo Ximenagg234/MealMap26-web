@@ -42,33 +42,50 @@ test('las recetas se paginan y los filtros sin resultados lo avisan', async ({
   ).toBeVisible();
 });
 
-test('con los ingredientes en la nevera aparece la receta para cocinar', async ({
+test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', async ({
   page,
 }) => {
   await page.goto('/nevera');
+  await expect(page.getByText(/Tienes 0 ingredientes/)).toBeVisible();
+
+  // Buscar sin tildes y filtrar por tipo
+  await page.getByRole('searchbox').fill('mantequilla de mani');
   await expect(
-    page.getByRole('heading', { name: 'Tu nevera está vacía' }),
+    page.getByRole('button', { name: 'Mantequilla de maní', exact: true }),
   ).toBeVisible();
+  await page.getByRole('searchbox').fill('');
+  await page.getByRole('button', { name: 'Lácteos y huevos' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Leche', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Avena', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todos' }).click();
 
   for (const name of INGREDIENTS) {
-    await page
-      .getByLabel('Ingrediente', { exact: true })
-      .selectOption({ label: name });
-    await page.getByRole('button', { name: 'Agregar a la nevera' }).click();
-    await expect(
-      page.getByText('Ingrediente agregado a tu nevera'),
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: `Quitar ${name}` }),
-    ).toBeVisible();
+    const card = page.getByRole('button', { name, exact: true });
+    await card.click();
+    await expect(card).toHaveAttribute('aria-pressed', 'true');
   }
+  await expect(page.getByText(/Tienes 4 ingredientes/)).toBeVisible();
 
   const suggestion = page.getByRole('link', { name: RECIPE });
   await expect(suggestion).toBeVisible();
   await expect(page.getByText('Puedes prepararla ya').first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Quitar Leche' }).click();
-  await expect(page.getByText('Leche salió de tu nevera')).toBeVisible();
+  await page.getByRole('button', { name: 'Mi nevera' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Avena', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Pasta', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todos' }).click();
+
+  const milk = page.getByRole('button', { name: 'Leche', exact: true });
+  await milk.click();
+  await expect(milk).toHaveAttribute('aria-pressed', 'false');
   await expect(suggestion).toBeHidden();
 
   await page

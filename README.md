@@ -40,7 +40,7 @@ La interfaz solo oculta lo que un rol no puede usar; quien autoriza cada petici�
 | Pantalla | Cómo probarla |
 |---|---|
 | `/recetas` (todos) | Busca por nombre, filtra por categoría, tiempo, calorías o proteína, y pasa de página. Abre una receta para ver sus macros por porción y sus ingredientes. |
-| `/nevera` (`USER`) | Agrega ingredientes desde la lista y quítalos con la X. Más abajo salen las recetas que puedes cocinar; cambia "Ingredientes que pueden faltar" para ver también las que casi puedes preparar. |
+| `/nevera` (`USER`) | Elige lo que tienes en una cuadrícula de tarjetas con ícono: toca una para ponerla en la nevera y tócala otra vez para quitarla. Puedes buscar sin importar las tildes y filtrar por Frescos, Proteínas, Lácteos y huevos, Despensa o Mi nevera. Más abajo salen las recetas que puedes cocinar; cambia "Ingredientes que pueden faltar" para ver también las que casi puedes preparar. |
 | `/admin/catalogo` (`ADMIN`) | Tres pestañas: categorías, ingredientes y recetas. Cada una permite buscar, paginar, crear, editar y eliminar (con confirmación). Un nombre repetido o un ingrediente en uso muestran el error de la API. |
 
 Para entrar como administrador usa las credenciales del seed de la API (`ADMIN_EMAIL` y `ADMIN_PASSWORD`). Un usuario nuevo tiene rol `USER`.
