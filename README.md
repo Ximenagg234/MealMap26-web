@@ -22,7 +22,7 @@ La aplicación queda en `http://localhost:3001`.
 | Ruta | Quién entra |
 |---|---|
 | `/`, `/login`, `/registro` | Público |
-| `/inicio`, `/recetas`, `/perfil` | Cualquier usuario con sesión |
+| `/inicio`, `/recetas`, `/recetas/[id]`, `/perfil` | Cualquier usuario con sesión |
 | `/nevera`, `/plan` | Rol `USER` |
 | `/admin/catalogo`, `/admin/usuarios` | Rol `ADMIN` |
 
@@ -34,6 +34,24 @@ La aplicación queda en `http://localhost:3001`.
 4. Reutiliza los componentes de `src/components/ui` y los colores definidos en `src/app/globals.css`.
 
 La interfaz solo oculta lo que un rol no puede usar; quien autoriza cada petición es la API.
+
+## Recetas, nevera y catálogo
+
+| Pantalla | Cómo probarla |
+|---|---|
+| `/recetas` (todos) | Busca por nombre, filtra por categoría, tiempo, calorías o proteína, y pasa de página. Abre una receta para ver sus macros por porción y sus ingredientes. |
+| `/nevera` (`USER`) | Agrega ingredientes desde la lista y quítalos con la X. Más abajo salen las recetas que puedes cocinar; cambia "Ingredientes que pueden faltar" para ver también las que casi puedes preparar. |
+| `/admin/catalogo` (`ADMIN`) | Tres pestañas: categorías, ingredientes y recetas. Cada una permite buscar, paginar, crear, editar y eliminar (con confirmación). Un nombre repetido o un ingrediente en uso muestran el error de la API. |
+
+Para entrar como administrador usa las credenciales del seed de la API (`ADMIN_EMAIL` y `ADMIN_PASSWORD`). Un usuario nuevo tiene rol `USER`.
+
+### Estado de los datos
+
+- `src/stores/create-resource-store.ts` crea un store de Zustand por recurso (categorías, ingredientes, recetas) con la lista, el estado de carga (`idle`, `loading`, `ready`, `error`) y las acciones `load`, `create`, `update` y `remove`. Tras cada cambio vuelve a pedir la lista con el mismo filtro. Los stores están en `src/stores/catalog-stores.ts`.
+- `src/stores/fridge-store.ts` guarda la nevera y las sugerencias.
+- Las peticiones salen con `authRequest`, así que llevan el token y cierran la sesión si la API responde 401.
+- La API devuelve los listados completos, así que la paginación se hace en el cliente con `usePagination` (`src/lib/pagination.ts`, 6 por página).
+- Cada lista usa `DataState` para mostrar los estados de carga, error con reintento, vacío y con datos.
 
 ## Pruebas
 
