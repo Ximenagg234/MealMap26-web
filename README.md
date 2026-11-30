@@ -40,8 +40,10 @@ La interfaz solo oculta lo que un rol no puede usar; quien autoriza cada petici�
 | Comando | Qué hace | Requiere |
 |---|---|---|
 | `npm test` | Pruebas unitarias y de componentes (Vitest y Testing Library) | Nada |
-| `npm run test:cov` | Las mismas, con reporte de cobertura | Nada |
+| `npm run test:cov` | Las mismas, exigiendo 100 % de cobertura | Nada |
 | `npm run test:e2e` | Pruebas de extremo a extremo (Playwright), en escritorio y móvil | La API en ejecución |
+
+La cobertura exigida es del **100 %** en líneas, ramas, funciones y sentencias de `src/`: todo código nuevo debe llegar con sus pruebas, o el pipeline falla y no se despliega.
 
 Antes de las pruebas E2E por primera vez, instala el navegador:
 
@@ -55,7 +57,7 @@ Las pruebas E2E cargan el seed y crean sus propios usuarios, así que deben usar
 
 `.github/workflows/ci.yml` se ejecuta en cada push y pull request:
 
-1. **Calidad:** lint, tipos, pruebas unitarias con cobertura y build.
+1. **Calidad:** lint, tipos, pruebas unitarias con 100 % de cobertura y build.
 2. **E2E:** solo si lo anterior pasa. Levanta PostgreSQL y la API de [MealMap26](https://github.com/mealmap26/MealMap26) y corre Playwright. Si falla, guarda el reporte como artefacto.
 3. **Despliegue:** en `main`, si lo anterior pasa, publica en Vercel. Configuración en [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
 
