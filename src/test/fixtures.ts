@@ -143,6 +143,7 @@ export const shoppingItems: ShoppingItem[] = [
     quantity: 500,
     unit: 'g',
     label: '500 g de arroz',
+    bought: false,
   },
   {
     ingredientId: 'ing-1',
@@ -150,6 +151,7 @@ export const shoppingItems: ShoppingItem[] = [
     quantity: 1054,
     unit: 'g',
     label: '1,06 kg de pechuga de pollo',
+    bought: false,
   },
 ];
 

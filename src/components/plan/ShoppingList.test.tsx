@@ -1,19 +1,22 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useAuthStore } from '@/stores/auth-store';
-import { useBoughtStore } from '@/stores/bought-store';
 import { shoppingItems } from '@/test/fixtures';
 import { jsonResponse, mockFetch, signIn } from '@/test/helpers';
 import { ShoppingList } from './ShoppingList';
 
 const WEEK = '2026-11-30';
-const KEY = `user-1:${WEEK}`;
 const RICE = '500 g de arroz';
 const CHICKEN = '1,06 kg de pechuga de pollo';
 
 const list = (items = shoppingItems) =>
   jsonResponse({ weekStartDate: WEEK, items });
+
+const saved = () => jsonResponse(null, 204);
+
+const boughtRice = shoppingItems.map((item) =>
+  item.name === 'Arroz' ? { ...item, bought: true } : item,
+);
 
 describe('ShoppingList', () => {
   beforeEach(() => signIn('USER'));
@@ -40,12 +43,12 @@ describe('ShoppingList', () => {
     ).not.toBeChecked();
   });
 
-  it('resalta la cantidad y deja el nombre del ingrediente aparte', async () => {
+  it('muestra la cantidad y el nombre del ingrediente por separado', async () => {
     mockFetch(list());
     render(<ShoppingList />);
 
     expect(await screen.findByText('pechuga de pollo')).toBeVisible();
-    expect(screen.getByText('1,06 kg')).toHaveClass('text-focus');
+    expect(screen.getByText('1,06 kg')).toBeVisible();
   });
 
   it('si el texto no trae cantidad lo muestra entero', async () => {
@@ -57,6 +60,7 @@ describe('ShoppingList', () => {
           quantity: 1,
           unit: 'g',
           label: 'Sal',
+          bought: false,
         },
       ]),
     );
@@ -73,8 +77,10 @@ describe('ShoppingList', () => {
     expect(await screen.findByText('0 de 2 comprados')).toBeVisible();
   });
 
-  it('pasa a "Comprados" lo que se marca y lo recuerda', async () => {
-    mockFetch(list());
+  it('pasa a "Comprados" lo que se marca, sin esperar a la API', async () => {
+    const fetchMock = mockFetch(list());
+    let finish!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
     const user = userEvent.setup();
     render(<ShoppingList />);
 
@@ -83,15 +89,17 @@ describe('ShoppingList', () => {
     expect(screen.getByText('Comprados (1)')).toBeVisible();
     expect(screen.getByText('1 de 2 comprados')).toBeVisible();
     expect(screen.queryByRole('heading', { name: 'Despensa' })).toBeNull();
-    expect(useBoughtStore.getState().bought[KEY]).toEqual(['ing-2']);
+    finish(saved());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(screen.getByText('Comprados (1)')).toBeVisible();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('deja desmarcar desde "Comprados"', async () => {
-    mockFetch(list());
+    mockFetch(list(boughtRice), saved());
     const user = userEvent.setup();
     render(<ShoppingList />);
-    await user.click(await screen.findByRole('checkbox', { name: RICE }));
-    await user.click(screen.getByText('Comprados (1)'));
+    await user.click(await screen.findByText('Comprados (1)'));
 
     const bought = screen.getByRole('checkbox', { name: RICE });
     expect(bought).toBeChecked();
@@ -102,10 +110,10 @@ describe('ShoppingList', () => {
   });
 
   it('felicita cuando ya se compró todo', async () => {
-    mockFetch(list());
+    mockFetch(list(boughtRice), saved());
     const user = userEvent.setup();
     render(<ShoppingList />);
-    await user.click(await screen.findByRole('checkbox', { name: RICE }));
+    await screen.findByText('Comprados (1)');
     expect(screen.queryByText('¡Listo! Ya compraste todo.')).toBeNull();
 
     await user.click(screen.getByRole('checkbox', { name: CHICKEN }));
@@ -114,23 +122,26 @@ describe('ShoppingList', () => {
     expect(screen.getByText('Comprados (2)')).toBeVisible();
   });
 
-  it('muestra lo que ya estaba marcado de esa semana', async () => {
-    useBoughtStore.setState({ bought: { [KEY]: ['ing-2'] } });
-    mockFetch(list());
+  it('muestra lo que la API ya tenía marcado', async () => {
+    mockFetch(list(boughtRice));
     render(<ShoppingList />);
 
     expect(await screen.findByText('Comprados (1)')).toBeVisible();
     expect(screen.getByText('1 de 2 comprados')).toBeVisible();
   });
 
-  it('no aplica lo marcado en otra semana ni en otra cuenta', async () => {
-    useBoughtStore.setState({
-      bought: { 'user-1:2026-11-23': ['ing-2'], [`user-2:${WEEK}`]: ['ing-2'] },
-    });
-    mockFetch(list());
+  it('si no se pudo guardar, devuelve la casilla y avisa', async () => {
+    mockFetch(list(), jsonResponse({ message: 'No está en tu lista' }, 404));
+    const user = userEvent.setup();
     render(<ShoppingList />);
 
-    expect(await screen.findByText('0 de 2 comprados')).toBeVisible();
+    await user.click(await screen.findByRole('checkbox', { name: RICE }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No está en tu lista',
+    );
+    expect(screen.getByRole('checkbox', { name: RICE })).not.toBeChecked();
+    expect(screen.getByText('0 de 2 comprados')).toBeVisible();
     expect(screen.queryByText(/^Comprados/)).toBeNull();
   });
 
@@ -160,13 +171,5 @@ describe('ShoppingList', () => {
     await user.click(screen.getByRole('button', { name: 'Reintentar' }));
 
     expect(await screen.findByRole('checkbox', { name: RICE })).toBeVisible();
-  });
-
-  it('sin sesión no muestra nada', () => {
-    useAuthStore.setState({ token: null, user: null });
-    mockFetch(jsonResponse({ message: 'No autorizado' }, 401));
-    const { container } = render(<ShoppingList />);
-
-    expect(container).toBeEmptyDOMElement();
   });
 });

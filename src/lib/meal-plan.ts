@@ -21,13 +21,15 @@ export type WeeklyPlan = {
   days: PlanDay[];
 };
 
-// label es el texto listo para mostrar, por ejemplo "1,06 kg de pechuga de pollo"
+// label es el texto listo para mostrar, por ejemplo "1,06 kg de pechuga de pollo".
+// Una línea es un ingrediente en una unidad: ingredientId y unit la identifican
 export type ShoppingItem = {
   ingredientId: string;
   name: string;
   quantity: number;
   unit: Unit;
   label: string;
+  bought: boolean;
 };
 
 export const MEAL_LABELS: Record<MealType, string> = {

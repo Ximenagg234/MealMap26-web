@@ -1,33 +1,25 @@
 'use client';
 
 import { useEffect } from 'react';
+import { Alert } from '@/components/ui/Alert';
 import { DataState } from '@/components/ui/DataState';
 import { Notice } from '@/components/ui/Notice';
 import { groupShoppingItems } from '@/lib/shopping';
-import { useAuthStore } from '@/stores/auth-store';
-import { useBoughtStore } from '@/stores/bought-store';
 import { useShoppingListStore } from '@/stores/shopping-list-store';
 import { ShoppingRow } from './ShoppingRow';
 
 // La lista de compras de la semana: por tipo de ingrediente, con casillas para marcar lo comprado
 export function ShoppingList() {
-  const user = useAuthStore((state) => state.user);
-  const { weekStartDate, items, status, error, load } = useShoppingListStore();
-  const bought = useBoughtStore((state) => state.bought);
-  const toggle = useBoughtStore((state) => state.toggle);
+  const { items, status, error, toggleError, load, toggleBought } =
+    useShoppingListStore();
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  if (!user) return null;
-
-  // Lo marcado se recuerda por cuenta y por semana, así que una semana nueva empieza limpia
-  const key = `${user.id}:${weekStartDate}`;
-  const boughtIds = bought[key] ?? [];
-  const isBought = (ingredientId: string) => boughtIds.includes(ingredientId);
-  const pending = items.filter(({ ingredientId }) => !isBought(ingredientId));
-  const done = items.filter(({ ingredientId }) => isBought(ingredientId));
+  // Lo marcado lo guarda la API y se borra al generar un plan nuevo
+  const pending = items.filter(({ bought }) => !bought);
+  const done = items.filter(({ bought }) => bought);
 
   return (
     <DataState
@@ -39,6 +31,7 @@ export function ShoppingList() {
       onRetry={() => void load()}
     >
       <div className="flex flex-col gap-5">
+        {toggleError && <Alert message={toggleError} />}
         <p className="text-sm text-muted">
           {`${done.length} de ${items.length} comprados`}
         </p>
@@ -61,10 +54,10 @@ export function ShoppingList() {
             <ul className="divide-y divide-border rounded-card bg-card shadow-soft">
               {grouped.map((item) => (
                 <ShoppingRow
-                  key={item.ingredientId}
+                  key={`${item.ingredientId}-${item.unit}`}
                   item={item}
                   checked={false}
-                  onToggle={() => toggle(key, item.ingredientId)}
+                  onToggle={() => void toggleBought(item)}
                 />
               ))}
             </ul>
@@ -79,10 +72,10 @@ export function ShoppingList() {
             <ul className="divide-y divide-border border-t border-border">
               {done.map((item) => (
                 <ShoppingRow
-                  key={item.ingredientId}
+                  key={`${item.ingredientId}-${item.unit}`}
                   item={item}
                   checked
-                  onToggle={() => toggle(key, item.ingredientId)}
+                  onToggle={() => void toggleBought(item)}
                 />
               ))}
             </ul>
