@@ -37,7 +37,9 @@ test('el administrador cambia el rol de un usuario y este lo ve al volver a entr
   await signIn(page, target);
   await expectHome(page);
   await expect(
-    page.getByRole('link', { name: 'Usuarios', exact: true }),
+    page
+      .getByRole('navigation')
+      .getByRole('link', { name: 'Usuarios', exact: true }),
   ).toBeVisible();
   await page.goto('/admin/usuarios');
   await expect(page.getByRole('heading', { name: 'Usuarios' })).toBeVisible();
