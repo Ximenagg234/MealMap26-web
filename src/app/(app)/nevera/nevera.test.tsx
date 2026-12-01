@@ -7,7 +7,10 @@ import FridgePage from './page';
 
 const inFridge = { ingredientId: chicken.id, name: chicken.name };
 
-const card = (name: string) => screen.findByRole('button', { name });
+const add = (name: string) =>
+  screen.findByRole('button', { name: `Agregar ${name} a la nevera` });
+const remove = (name: string) =>
+  screen.findByRole('button', { name: `Quitar ${name} de la nevera` });
 
 describe('nevera', () => {
   beforeEach(() => signIn('USER'));
@@ -20,8 +23,8 @@ describe('nevera', () => {
     });
     render(<FridgePage />);
 
-    expect(await card(chicken.name)).toHaveAttribute('aria-pressed', 'true');
-    expect(await card(rice.name)).toHaveAttribute('aria-pressed', 'false');
+    expect(await remove(chicken.name)).toBeVisible();
+    expect(await add(rice.name)).toBeVisible();
     expect(await screen.findByText('Puedes prepararla ya')).toBeVisible();
     expect(screen.getByText('Tienes 1 de 3 ingredientes')).toBeVisible();
     expect(screen.getByText('Te falta: Curry, Leche de coco')).toBeVisible();
@@ -39,7 +42,7 @@ describe('nevera', () => {
     });
     render(<FridgePage />);
 
-    await card(chicken.name);
+    await add(chicken.name);
 
     expect(screen.getByText(/Tienes 0 ingredientes\./)).toBeVisible();
   });
@@ -57,14 +60,16 @@ describe('nevera', () => {
     });
     render(<FridgePage />);
 
-    await userEvent.click(await card(rice.name));
+    await userEvent.click(await add(rice.name));
 
     expect(
       await screen.findByText(`${rice.name} se agregó a tu nevera`),
     ).toBeInTheDocument();
-    await waitFor(async () =>
-      expect(await card(rice.name)).toHaveAttribute('aria-pressed', 'true'),
-    );
+    expect(
+      await screen.findByRole('button', {
+        name: `${rice.name} agregado a la nevera`,
+      }),
+    ).toBeVisible();
     expect(
       fetchMock.mock.calls.filter(([url]) =>
         String(url).includes('suggestions'),
@@ -84,7 +89,7 @@ describe('nevera', () => {
     });
     render(<FridgePage />);
 
-    await userEvent.click(await card(chicken.name));
+    await userEvent.click(await add(chicken.name));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'El ingrediente ya está en la nevera',
@@ -99,18 +104,12 @@ describe('nevera', () => {
       'GET /fridge/suggestions?maxMissing=0': jsonResponse([]),
     });
     render(<FridgePage />);
-    await waitFor(async () =>
-      expect(await card(chicken.name)).toHaveAttribute('aria-pressed', 'true'),
-    );
-
-    await userEvent.click(await card(chicken.name));
+    await userEvent.click(await remove(chicken.name));
 
     expect(
       await screen.findByText(`${chicken.name} salió de tu nevera`),
     ).toBeInTheDocument();
-    await waitFor(async () =>
-      expect(await card(chicken.name)).toHaveAttribute('aria-pressed', 'false'),
-    );
+    expect(await add(chicken.name)).toBeVisible();
   });
 
   it('pide más sugerencias si se permite que falten ingredientes', async () => {
@@ -186,6 +185,6 @@ describe('nevera', () => {
       screen.getAllByRole('button', { name: 'Reintentar' })[0],
     );
 
-    expect(await card(chicken.name)).toBeVisible();
+    expect(await add(chicken.name)).toBeVisible();
   });
 });

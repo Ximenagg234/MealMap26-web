@@ -111,8 +111,20 @@ body {
   }
 }
 
+/* El ✓ del botón de agregar aparece creciendo con un pequeño rebote: solo transform y opacity */
+@keyframes quick-add-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}
+
 @theme inline {
   --animate-pill-rise: pill-rise 300ms ease-out;
+  --animate-quick-add-pop: quick-add-pop 300ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

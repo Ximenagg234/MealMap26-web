@@ -51,22 +51,27 @@ test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', asy
   // Buscar sin tildes y filtrar por tipo
   await page.getByRole('searchbox').fill('mantequilla de mani');
   await expect(
-    page.getByRole('button', { name: 'Mantequilla de maní', exact: true }),
+    page.getByRole('button', {
+      name: 'Agregar Mantequilla de maní a la nevera',
+    }),
   ).toBeVisible();
   await page.getByRole('searchbox').fill('');
   await page.getByRole('button', { name: 'Lácteos y huevos' }).click();
   await expect(
-    page.getByRole('button', { name: 'Leche', exact: true }),
+    page.getByRole('button', { name: 'Agregar Leche a la nevera' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Avena', exact: true }),
+    page.getByRole('button', { name: 'Agregar Avena a la nevera' }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Todos' }).click();
 
   for (const name of INGREDIENTS) {
-    const card = page.getByRole('button', { name, exact: true });
-    await card.click();
-    await expect(card).toHaveAttribute('aria-pressed', 'true');
+    await page
+      .getByRole('button', { name: `Agregar ${name} a la nevera` })
+      .click();
+    await expect(
+      page.getByRole('button', { name: `${name} agregado a la nevera` }),
+    ).toBeVisible();
   }
   await expect(page.getByText(/Tienes 4 ingredientes/)).toBeVisible();
 
@@ -76,16 +81,18 @@ test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', asy
 
   await page.getByRole('button', { name: 'Mi nevera' }).click();
   await expect(
-    page.getByRole('button', { name: 'Avena', exact: true }),
+    page.getByRole('button', { name: 'Quitar Avena de la nevera' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Pasta', exact: true }),
+    page.getByRole('button', { name: 'Quitar Pasta de la nevera' }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Todos' }).click();
 
-  const milk = page.getByRole('button', { name: 'Leche', exact: true });
-  await milk.click();
-  await expect(milk).toHaveAttribute('aria-pressed', 'false');
+  // Pasado el ✓ de confirmación el botón vuelve a ofrecer quitar
+  await page.getByRole('button', { name: 'Quitar Leche de la nevera' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Agregar Leche a la nevera' }),
+  ).toBeVisible();
   await expect(suggestion).toBeHidden();
 
   await page

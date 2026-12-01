@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Ingredient } from '@/lib/catalog';
 import { chicken, rice } from '@/test/fixtures';
 import { IngredientPicker } from './IngredientPicker';
@@ -18,6 +18,8 @@ const milk: Ingredient = {
   type: 'DAIRY',
 };
 const all = [chicken, rice, broccoli, milk];
+const AGREGAR_BROCOLI = 'Agregar Brócoli a la nevera';
+const QUITAR_BROCOLI = 'Quitar Brócoli de la nevera';
 
 function setup(selected: string[] = [], disabled = false) {
   const onToggle = vi.fn();
@@ -33,29 +35,35 @@ function setup(selected: string[] = [], disabled = false) {
 }
 
 describe('IngredientPicker', () => {
-  it('muestra una tarjeta por alimento y marca los seleccionados', () => {
+  it('muestra un botón por alimento: agregar o quitar según esté en la nevera', () => {
     setup([rice.id]);
 
     expect(
-      screen.getByRole('button', { name: rice.name, pressed: true }),
+      screen.getByRole('button', { name: `Quitar ${rice.name} de la nevera` }),
     ).toBeVisible();
     expect(
-      screen.getByRole('button', { name: chicken.name, pressed: false }),
+      screen.getByRole('button', {
+        name: `Agregar ${chicken.name} a la nevera`,
+      }),
     ).toBeVisible();
   });
 
   it('avisa qué alimento se tocó', async () => {
     const onToggle = setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Brócoli' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: AGREGAR_BROCOLI }),
+    );
 
     expect(onToggle).toHaveBeenCalledWith(broccoli);
   });
 
-  it('bloquea las tarjetas mientras se guarda', () => {
+  it('bloquea los botones mientras se guarda', () => {
     setup([], true);
 
-    expect(screen.getByRole('button', { name: 'Brócoli' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: AGREGAR_BROCOLI }),
+    ).toBeDisabled();
   });
 
   it('busca sin importar tildes ni mayúsculas', async () => {
@@ -63,9 +71,11 @@ describe('IngredientPicker', () => {
 
     await userEvent.type(screen.getByRole('searchbox'), 'BROCOLI');
 
-    expect(screen.getByRole('button', { name: 'Brócoli' })).toBeVisible();
+    expect(screen.getByRole('button', { name: AGREGAR_BROCOLI })).toBeVisible();
     expect(
-      screen.queryByRole('button', { name: chicken.name }),
+      screen.queryByRole('button', {
+        name: `Agregar ${chicken.name} a la nevera`,
+      }),
     ).not.toBeInTheDocument();
   });
 
@@ -83,23 +93,33 @@ describe('IngredientPicker', () => {
     setup();
 
     await userEvent.click(screen.getByRole('button', { name: 'Proteínas' }));
-    expect(screen.getByRole('button', { name: chicken.name })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Brócoli' })).toBeNull();
+    expect(
+      screen.getByRole('button', {
+        name: `Agregar ${chicken.name} a la nevera`,
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: AGREGAR_BROCOLI })).toBeNull();
 
     await userEvent.click(screen.getByRole('button', { name: 'Frescos' }));
-    expect(screen.getByRole('button', { name: 'Brócoli' })).toBeVisible();
+    expect(screen.getByRole('button', { name: AGREGAR_BROCOLI })).toBeVisible();
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Lácteos y huevos' }),
     );
-    expect(screen.getByRole('button', { name: 'Leche' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Agregar Leche a la nevera' }),
+    ).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: 'Despensa' }));
-    expect(screen.getByRole('button', { name: rice.name })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: `Agregar ${rice.name} a la nevera` }),
+    ).toBeVisible();
 
     await userEvent.click(screen.getByRole('button', { name: 'Todos' }));
     for (const { name } of all) {
-      expect(screen.getByRole('button', { name })).toBeVisible();
+      expect(
+        screen.getByRole('button', { name: `Agregar ${name} a la nevera` }),
+      ).toBeVisible();
     }
   });
 
@@ -121,7 +141,11 @@ describe('IngredientPicker', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Proteínas' }));
 
-    expect(screen.getByRole('button', { name: chicken.name })).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: `Agregar ${chicken.name} a la nevera`,
+      }),
+    ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Repollo' })).toBeNull();
   });
 
@@ -130,7 +154,95 @@ describe('IngredientPicker', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Mi nevera' }));
 
-    expect(screen.getByRole('button', { name: 'Leche' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: chicken.name })).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Quitar Leche de la nevera' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('button', {
+        name: `Agregar ${chicken.name} a la nevera`,
+      }),
+    ).toBeNull();
+  });
+
+  describe('al agregar', () => {
+    afterEach(() => vi.useRealTimers());
+
+    // Un contenedor con estado, como la página: la nevera confirma el ingrediente después de tocarlo
+    function renderPicker(selected: string[]) {
+      const view = render(
+        <IngredientPicker
+          ingredients={all}
+          selectedIds={new Set(selected)}
+          disabled={false}
+          onToggle={vi.fn()}
+        />,
+      );
+      const confirm = (ids: string[]) =>
+        view.rerender(
+          <IngredientPicker
+            ingredients={all}
+            selectedIds={new Set(ids)}
+            disabled={false}
+            onToggle={vi.fn()}
+          />,
+        );
+      return confirm;
+    }
+
+    it('confirma con "agregado" un momento y luego deja quitar', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const confirm = renderPicker([]);
+
+      await userEvent.click(
+        screen.getByRole('button', { name: AGREGAR_BROCOLI }),
+      );
+      act(() => confirm([broccoli.id]));
+      expect(
+        screen.getByRole('button', { name: 'Brócoli agregado a la nevera' }),
+      ).toBeVisible();
+
+      act(() => vi.advanceTimersByTime(1200));
+      expect(
+        screen.getByRole('button', { name: QUITAR_BROCOLI }),
+      ).toBeVisible();
+    });
+
+    it('mientras confirma, otro toque no quita lo agregado', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const onToggle = vi.fn();
+      const props = {
+        ingredients: all,
+        disabled: false,
+        onToggle,
+      };
+      const { rerender } = render(
+        <IngredientPicker {...props} selectedIds={new Set()} />,
+      );
+      await userEvent.click(
+        screen.getByRole('button', { name: AGREGAR_BROCOLI }),
+      );
+      rerender(
+        <IngredientPicker {...props} selectedIds={new Set([broccoli.id])} />,
+      );
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Brócoli agregado a la nevera' }),
+      );
+
+      expect(onToggle).toHaveBeenCalledTimes(1);
+    });
+
+    it('si no se pudo agregar, no confirma', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      renderPicker([]);
+
+      await userEvent.click(
+        screen.getByRole('button', { name: AGREGAR_BROCOLI }),
+      );
+
+      expect(
+        screen.getByRole('button', { name: AGREGAR_BROCOLI }),
+      ).toBeVisible();
+    });
   });
 });

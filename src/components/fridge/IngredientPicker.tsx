@@ -1,7 +1,7 @@
 'use client';
 
-import { Check, Search } from 'lucide-react';
-import { useState } from 'react';
+import { Check, Minus, Plus, Search } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
   INGREDIENT_TYPE_LABELS,
   INGREDIENT_TYPES,
@@ -9,6 +9,9 @@ import {
   type IngredientType,
 } from '@/lib/catalog';
 import { ingredientEmoji, normalize } from '@/lib/ingredient-visuals';
+
+// Cuánto se queda el ✓ después de agregar, antes de volver al estado normal
+const CONFIRM_MS = 1200;
 
 type Filter = 'todos' | 'mi-nevera' | IngredientType;
 
@@ -21,6 +24,13 @@ const FILTERS: { value: Filter; label: string }[] = [
   })),
 ];
 
+function buttonLabel(name: string, selected: boolean, confirmed: boolean) {
+  if (confirmed) return `${name} agregado a la nevera`;
+  return selected
+    ? `Quitar ${name} de la nevera`
+    : `Agregar ${name} a la nevera`;
+}
+
 type Props = {
   ingredients: Ingredient[];
   selectedIds: Set<string>;
@@ -28,7 +38,7 @@ type Props = {
   onToggle: (ingredient: Ingredient) => void;
 };
 
-// Cuadrícula de tarjetas: tocar una agrega o quita el ingrediente de la nevera
+// Cuadrícula de tarjetas: el botón redondo (o la tarjeta entera) agrega o quita el ingrediente de la nevera
 export function IngredientPicker({
   ingredients,
   selectedIds,
@@ -37,6 +47,16 @@ export function IngredientPicker({
 }: Props) {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('todos');
+  // Lo último que se pidió agregar: si la nevera lo confirma, su botón muestra el ✓ un momento
+  const [adding, setAdding] = useState<string | null>(null);
+  const confirmedId =
+    adding !== null && selectedIds.has(adding) ? adding : null;
+
+  useEffect(() => {
+    if (confirmedId === null) return;
+    const timer = setTimeout(() => setAdding(null), CONFIRM_MS);
+    return () => clearTimeout(timer);
+  }, [confirmedId]);
 
   const query = normalize(search.trim());
   const visible = ingredients.filter((ingredient) => {
@@ -93,32 +113,51 @@ export function IngredientPicker({
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
           {visible.map((ingredient) => {
             const selected = selectedIds.has(ingredient.id);
+            const confirmed = confirmedId === ingredient.id;
             return (
-              <li key={ingredient.id}>
+              <li
+                key={ingredient.id}
+                className={`relative flex flex-col items-center gap-2 rounded-card border-2 p-3 text-center shadow-soft transition duration-200 has-disabled:opacity-60 ${
+                  selected
+                    ? 'border-focus bg-soft'
+                    : 'border-transparent bg-card hover:bg-soft'
+                }`}
+              >
+                <span aria-hidden className="text-4xl leading-none">
+                  {ingredientEmoji(ingredient.name)}
+                </span>
+                <span className="text-sm font-semibold break-words">
+                  {ingredient.name}
+                </span>
+                {/* El ::after estira el área táctil a toda la tarjeta sin anidar botones */}
                 <button
                   type="button"
-                  aria-pressed={selected}
+                  aria-label={buttonLabel(ingredient.name, selected, confirmed)}
+                  aria-disabled={confirmed || undefined}
                   disabled={disabled}
-                  onClick={() => onToggle(ingredient)}
-                  className={`relative flex h-full w-full flex-col items-center gap-2 rounded-card border-2 p-3 text-center shadow-soft transition duration-200 disabled:opacity-60 ${
-                    selected
-                      ? 'border-focus bg-soft'
-                      : 'border-transparent bg-card hover:bg-soft'
-                  }`}
+                  onClick={() => {
+                    // Mientras se ve el ✓ otro toque no quita lo recién agregado
+                    if (confirmed) return;
+                    if (!selected) setAdding(ingredient.id);
+                    onToggle(ingredient);
+                  }}
+                  className="mt-auto -mr-1 -mb-1 grid size-11 shrink-0 cursor-pointer place-items-center self-end after:absolute after:inset-0 after:content-[''] disabled:cursor-not-allowed"
                 >
-                  {selected && (
-                    <span
-                      aria-hidden
-                      className="absolute top-2 right-2 grid size-5 place-items-center rounded-full bg-primary text-on-primary"
-                    >
-                      <Check className="size-3" />
-                    </span>
-                  )}
-                  <span aria-hidden className="text-4xl leading-none">
-                    {ingredientEmoji(ingredient.name)}
-                  </span>
-                  <span className="text-sm font-semibold break-words">
-                    {ingredient.name}
+                  <span
+                    aria-hidden
+                    className={`grid size-8 place-items-center rounded-full ${
+                      selected && !confirmed
+                        ? 'border border-border bg-card text-muted'
+                        : 'bg-primary text-on-primary'
+                    }`}
+                  >
+                    {confirmed ? (
+                      <Check className="animate-quick-add-pop size-4" />
+                    ) : selected ? (
+                      <Minus className="size-4" />
+                    ) : (
+                      <Plus className="size-4" />
+                    )}
                   </span>
                 </button>
               </li>
