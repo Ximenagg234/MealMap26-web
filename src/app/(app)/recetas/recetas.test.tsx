@@ -122,6 +122,38 @@ describe('detalle de una receta', () => {
     ).toHaveAttribute('href', '/recetas');
   });
 
+  it('escala las cantidades al cambiar las porciones y los macros no cambian', async () => {
+    routeFetch({ 'GET /recipes/rec-1': jsonResponse(recipeDetail) });
+    render(<RecipeDetailPage />);
+    await screen.findByRole('heading', { name: 'Pollo con arroz' });
+    expect(screen.getByText('Para 2 porciones')).toBeVisible();
+    const lines = () =>
+      within(screen.getByRole('region', { name: 'Ingredientes' })).getAllByRole(
+        'listitem',
+      );
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Más porciones' }),
+    );
+
+    expect(screen.getByText('Para 3 porciones')).toBeVisible();
+    expect(lines()[0]).toHaveTextContent('600 g');
+    expect(lines()[1]).toHaveTextContent('3 unidad');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Menos porciones' }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Menos porciones' }),
+    );
+
+    expect(screen.getByText('Para 1 porción')).toBeVisible();
+    expect(lines()[0]).toHaveTextContent('200 g');
+    expect(
+      screen.getByRole('button', { name: 'Menos porciones' }),
+    ).toBeDisabled();
+  });
+
   it('funciona con una receta sin descripción', async () => {
     routeFetch({
       'GET /recipes/rec-1': jsonResponse({
