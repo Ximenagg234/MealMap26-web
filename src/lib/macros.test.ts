@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { macroGoals } from '@/test/fixtures';
-import { EMPTY_GOALS, hasAllGoals, MACRO_FIELDS } from './macros';
+import { EMPTY_GOALS, goalProgress, hasAllGoals, MACRO_FIELDS } from './macros';
 
 describe('metas de macros', () => {
   it('reconoce cuando las cuatro metas están configuradas', () => {
@@ -17,6 +17,15 @@ describe('metas de macros', () => {
       expect(hasAllGoals({ ...macroGoals, [key]: null })).toBe(false);
     },
   );
+
+  it.each([
+    [1000, 2000, 0.5],
+    [2500, 2000, 1.25],
+    [100, null, null],
+    [100, 0, 0],
+  ])('el avance de %i frente a la meta %s es %s', (value, goal, expected) => {
+    expect(goalProgress(value, goal)).toBe(expected);
+  });
 
   it('sin ninguna meta no están completas', () => {
     expect(hasAllGoals(EMPTY_GOALS)).toBe(false);

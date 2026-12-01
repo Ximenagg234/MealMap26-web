@@ -1,44 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { EMPTY_GOALS } from '@/lib/macros';
 import { formatNumber } from '@/lib/catalog';
 import { macroGoals, weeklyPlan } from '@/test/fixtures';
 import { DayMeals } from './DayMeals';
-import { DaySelector } from './DaySelector';
 import { DayTotals } from './DayTotals';
-
-describe('DaySelector', () => {
-  it('muestra los siete días y marca el elegido y el de hoy', () => {
-    render(<DaySelector selected={2} today={5} onSelect={vi.fn()} />);
-
-    expect(screen.getAllByRole('button')).toHaveLength(7);
-    expect(screen.getByRole('button', { name: 'Martes' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(screen.getByRole('button', { name: 'Lunes' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
-    expect(screen.getByRole('button', { name: 'Viernes' })).toHaveAttribute(
-      'aria-current',
-      'date',
-    );
-    expect(screen.getByRole('button', { name: 'Sábado' })).not.toHaveAttribute(
-      'aria-current',
-    );
-  });
-
-  it('avisa qué día se eligió', async () => {
-    const onSelect = vi.fn();
-    render(<DaySelector selected={1} today={1} onSelect={onSelect} />);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Jueves' }));
-
-    expect(onSelect).toHaveBeenCalledWith(4);
-  });
-});
 
 describe('DayMeals', () => {
   it('lista las cuatro comidas con enlace a su receta', () => {

@@ -47,6 +47,23 @@ export const DAY_NAMES = [
   'Domingo',
 ];
 
+export const DAY_SHORT_NAMES = [
+  'Lun',
+  'Mar',
+  'Mié',
+  'Jue',
+  'Vie',
+  'Sáb',
+  'Dom',
+];
+
+// Número del día del mes: weekStartDate es el lunes y dayOfWeek cuenta desde 1
+export function dayNumber(weekStartDate: string, dayOfWeek: number): number {
+  const date = new Date(`${weekStartDate}T12:00:00`);
+  date.setDate(date.getDate() + dayOfWeek - 1);
+  return date.getDate();
+}
+
 // La API cuenta de 1 (lunes) a 7 (domingo); Date cuenta de 0 (domingo) a 6
 export function todayDayOfWeek(date: Date = new Date()): number {
   return date.getDay() === 0 ? 7 : date.getDay();

@@ -54,6 +54,15 @@ export const MACRO_FIELDS: MacroField[] = [
   field('dailyFat', 'fat', 'Grasas', 'g', 0, 500),
 ];
 
+// Avance frente a la meta, de 0 en adelante; null si no hay meta y 0 si la meta es 0 (no se puede dividir)
+export function goalProgress(
+  value: number,
+  goal: number | null,
+): number | null {
+  if (goal === null) return null;
+  return goal === 0 ? 0 : value / goal;
+}
+
 // Sin las cuatro metas la API no arma el plan semanal
 export function hasAllGoals(
   goals: MacroGoals,

@@ -1,32 +1,64 @@
-import { DAY_NAMES } from '@/lib/meal-plan';
+import { Ring } from '@/components/ui/Ring';
+
+// fraction: avance de las calorías del día frente a la meta (null si no hay meta)
+export type DayChip = {
+  name: string;
+  short: string;
+  number: number;
+  fraction: number | null;
+};
 
 type DaySelectorProps = {
+  days: DayChip[];
   selected: number;
   today: number;
   onSelect: (dayOfWeek: number) => void;
 };
 
-// Siete círculos de lunes a domingo: el elegido va relleno y el de hoy lleva un anillo
-export function DaySelector({ selected, today, onSelect }: DaySelectorProps) {
+// Los siete días con su abreviatura, su número y un anillo con el avance de calorías
+export function DaySelector({
+  days,
+  selected,
+  today,
+  onSelect,
+}: DaySelectorProps) {
   return (
     <div
       role="group"
       aria-label="Día de la semana"
-      className="flex gap-2 overflow-x-auto py-1"
+      className="grid grid-cols-7 gap-1"
     >
-      {DAY_NAMES.map((name, index) => {
+      {days.map(({ name, short, number, fraction }, index) => {
         const day = index + 1;
+        const isSelected = day === selected;
+        const isToday = day === today;
+
         return (
           <button
             key={name}
             type="button"
             aria-label={name}
-            aria-pressed={day === selected}
-            aria-current={day === today ? 'date' : undefined}
+            aria-pressed={isSelected}
+            aria-current={isToday ? 'date' : undefined}
             onClick={() => onSelect(day)}
-            className="grid size-12 shrink-0 place-items-center rounded-full border border-border bg-card font-bold transition duration-200 hover:bg-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary aria-current:ring-2 aria-current:ring-focus aria-current:ring-offset-2"
+            className="flex min-w-0 flex-col items-center gap-1 rounded-button py-1 transition duration-200 hover:bg-soft"
           >
-            {name[0]}
+            <span
+              className={`text-xs font-semibold ${isToday ? 'text-text' : 'text-muted'}`}
+            >
+              {short}
+            </span>
+            <Ring fraction={fraction} size={40} strokeWidth={3}>
+              <span
+                className={`grid size-8 place-items-center rounded-full text-sm font-bold ${isSelected ? 'bg-primary text-on-primary' : ''}`}
+              >
+                {number}
+              </span>
+            </Ring>
+            <span
+              aria-hidden
+              className={`size-1 rounded-full ${isToday ? 'bg-focus' : ''}`}
+            />
           </button>
         );
       })}

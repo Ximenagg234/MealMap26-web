@@ -2,8 +2,15 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import type { MacroGoals } from '@/lib/macros';
-import { formatWeek, todayDayOfWeek, type WeeklyPlan } from '@/lib/meal-plan';
+import { goalProgress, type MacroGoals } from '@/lib/macros';
+import {
+  DAY_NAMES,
+  DAY_SHORT_NAMES,
+  dayNumber,
+  formatWeek,
+  todayDayOfWeek,
+  type WeeklyPlan,
+} from '@/lib/meal-plan';
 import { DayMeals } from './DayMeals';
 import { DaySelector } from './DaySelector';
 import { DayTotals } from './DayTotals';
@@ -19,11 +26,22 @@ export function WeekPlan({ plan, goals, onRegenerate }: WeekPlanProps) {
   const today = todayDayOfWeek();
   const [selected, setSelected] = useState(today);
   const day = plan.days[selected - 1];
+  const chips = plan.days.map(({ dayOfWeek, totals }) => ({
+    name: DAY_NAMES[dayOfWeek - 1],
+    short: DAY_SHORT_NAMES[dayOfWeek - 1],
+    number: dayNumber(plan.weekStartDate, dayOfWeek),
+    fraction: goalProgress(totals.calories, goals.dailyCalories),
+  }));
 
   return (
     <div className="flex flex-col gap-5">
       <p className="text-muted">Semana del {formatWeek(plan.weekStartDate)}</p>
-      <DaySelector selected={selected} today={today} onSelect={setSelected} />
+      <DaySelector
+        days={chips}
+        selected={selected}
+        today={today}
+        onSelect={setSelected}
+      />
       <DayMeals meals={day.meals} />
       <section
         aria-labelledby="day-totals-title"

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   DAY_NAMES,
+  DAY_SHORT_NAMES,
+  dayNumber,
   formatWeek,
   MEAL_LABELS,
   todayDayOfWeek,
@@ -41,4 +43,27 @@ describe('utilidades del plan semanal', () => {
   it('escribe el inicio de la semana en español', () => {
     expect(formatWeek('2026-11-30')).toBe('30 de noviembre');
   });
+
+  it('abrevia los siete días con tres letras', () => {
+    expect(DAY_SHORT_NAMES).toEqual([
+      'Lun',
+      'Mar',
+      'Mié',
+      'Jue',
+      'Vie',
+      'Sáb',
+      'Dom',
+    ]);
+  });
+
+  it.each([
+    [1, 30],
+    [2, 1],
+    [7, 6],
+  ])(
+    'el día %i de la semana que empieza el 30 de noviembre es el %i',
+    (day, number) => {
+      expect(dayNumber('2026-11-30', day)).toBe(number);
+    },
+  );
 });
