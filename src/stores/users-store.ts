@@ -19,6 +19,7 @@ export const useUsersStore = create<UsersState>()((set) => ({
   error: null,
 
   async load() {
+    // Se vacía la lista para no mostrar las cuentas de otra sesión mientras llegan las nuevas
     set({ items: [], status: 'loading', error: null });
     try {
       const items = await authRequest<UserAccount[]>('/users');

@@ -90,6 +90,7 @@ function UsersAdmin({ selfId }: { selfId: string }) {
               user={item}
               isSelf={item.id === selfId}
               onChangeRole={(target) => {
+                // Se limpian los avisos para no dejar a la vista el resultado de un cambio anterior
                 setMessage(null);
                 setActionError(null);
                 setChanging(target);
@@ -116,6 +117,7 @@ function UsersAdmin({ selfId }: { selfId: string }) {
 
 export default function UsersAdminPage() {
   const user = useAuthStore((state) => state.user);
+  // RequireSession redirige al login; sin usuario no hay cuenta propia que proteger
   if (!user) return null;
 
   return <UsersAdmin selfId={user.id} />;

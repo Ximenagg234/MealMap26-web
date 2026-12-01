@@ -56,6 +56,7 @@ export function MacroGoalsForm({ goals, onSave }: Props) {
     }
   });
 
+  // noValidate: los mensajes de error los da zod, no el navegador
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       {serverError && <Alert message={serverError} />}

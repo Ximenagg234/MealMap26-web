@@ -19,6 +19,7 @@ export function UserRow({ user, isSelf, onChangeRole }: UserRowProps) {
   return (
     <li className="flex flex-col gap-3 rounded-card bg-card p-4 shadow-soft md:flex-row md:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* La inicial es decoración: el correo ya está escrito al lado */}
         <span
           aria-hidden
           className="grid size-11 shrink-0 place-items-center rounded-full bg-soft font-bold uppercase"
@@ -52,6 +53,7 @@ export function UserRow({ user, isSelf, onChangeRole }: UserRowProps) {
         </div>
       </div>
       <div className="md:w-56 md:shrink-0">
+        {/* La lista repite la misma acción en cada fila: el nombre accesible dice a quién afecta */}
         <Button
           variant="secondary"
           aria-label={`${action}: ${user.email}`}

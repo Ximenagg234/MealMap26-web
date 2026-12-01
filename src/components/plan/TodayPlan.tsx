@@ -11,6 +11,7 @@ import { useCurrentPlan } from '@/stores/use-current-plan';
 import { DayMeals } from './DayMeals';
 import { DaySummary } from './DaySummary';
 
+// Avance, comidas y enlace al plan completo del día de hoy
 function TodaySummary({ day, goals }: { day: PlanDay; goals: MacroGoals }) {
   return (
     <>

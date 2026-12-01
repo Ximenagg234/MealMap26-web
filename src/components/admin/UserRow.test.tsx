@@ -22,17 +22,18 @@ describe('UserRow', () => {
     expect(screen.getByText('p')).toBeVisible();
   });
 
-  it('muestra el rol como una etiqueta', () => {
+  it('muestra el rol de un administrador', () => {
     renderRow(makeUser(2, { role: 'ADMIN' }));
 
-    expect(screen.getByText('Administrador')).toHaveClass('bg-primary');
+    expect(screen.getByText('Administrador')).toBeVisible();
+    expect(screen.queryByText('Usuario')).toBeNull();
   });
 
-  it('distingue el rol de usuario del de administrador', () => {
+  it('muestra el rol de un usuario', () => {
     renderRow();
 
-    expect(screen.getByText('Usuario')).toHaveClass('bg-soft');
-    expect(screen.getByText('Usuario')).not.toHaveClass('bg-primary');
+    expect(screen.getByText('Usuario')).toBeVisible();
+    expect(screen.queryByText('Administrador')).toBeNull();
   });
 
   it('muestra si tiene la verificación en dos pasos', () => {

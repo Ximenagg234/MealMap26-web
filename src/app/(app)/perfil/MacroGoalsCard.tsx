@@ -6,6 +6,7 @@ import { EMPTY_GOALS } from '@/lib/macros';
 import { useMacrosStore } from '@/stores/macros-store';
 import { MacroGoalsForm } from './MacroGoalsForm';
 
+// Las metas diarias del perfil: el formulario aparece cuando ya llegaron las guardadas
 export function MacroGoalsCard() {
   const { goals, status, error, load, save } = useMacrosStore();
 
