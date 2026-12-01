@@ -63,6 +63,38 @@ export function goalProgress(
   return goal === 0 ? 0 : value / goal;
 }
 
+// Calorías que aporta cada gramo de cada macro
+export const KCAL_PER_GRAM = { protein: 4, carbs: 4, fat: 9 } as const;
+
+type MacroShare = {
+  macro: keyof typeof KCAL_PER_GRAM;
+  kcal: number;
+  percent: number;
+};
+
+// Calorías que suman unos gramos de macros y qué parte (en %) aporta cada uno
+export function macroShares(
+  grams: Record<keyof typeof KCAL_PER_GRAM, number>,
+): {
+  total: number;
+  shares: MacroShare[];
+} {
+  const parts = (['protein', 'carbs', 'fat'] as const).map((macro) => ({
+    macro,
+    kcal: grams[macro] * KCAL_PER_GRAM[macro],
+  }));
+  const total = parts.reduce((sum, { kcal }) => sum + kcal, 0);
+
+  return {
+    total,
+    shares: parts.map(({ macro, kcal }) => ({
+      macro,
+      kcal,
+      percent: total === 0 ? 0 : Math.round((kcal / total) * 100),
+    })),
+  };
+}
+
 // Sin las cuatro metas la API no arma el plan semanal
 export function hasAllGoals(
   goals: MacroGoals,

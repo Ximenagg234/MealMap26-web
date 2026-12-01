@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +11,7 @@ import { TextField } from '@/components/ui/TextField';
 import { MACRO_FIELDS, type MacroGoals } from '@/lib/macros';
 import { macroGoalsSchema } from '@/lib/validation';
 import { errorMessage } from '@/stores/create-resource-store';
+import { MacroEstimate } from './MacroEstimate';
 
 type FormInput = z.input<typeof macroGoalsSchema>;
 type FormOutput = z.output<typeof macroGoalsSchema>;
@@ -29,6 +30,7 @@ export function MacroGoalsForm({ goals, onSave }: Props) {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(macroGoalsSchema),
@@ -39,6 +41,9 @@ export function MacroGoalsForm({ goals, onSave }: Props) {
       dailyFat: asText(goals.dailyFat),
     },
   });
+
+  // La estimación solo aparece cuando los cuatro valores escritos son válidos
+  const typed = macroGoalsSchema.safeParse(useWatch({ control }));
 
   const submit = handleSubmit(async (values) => {
     setSaved(false);
@@ -66,6 +71,7 @@ export function MacroGoalsForm({ goals, onSave }: Props) {
           />
         ))}
       </div>
+      {typed.success && <MacroEstimate goals={typed.data} />}
       <Button type="submit" loading={isSubmitting}>
         Guardar metas
       </Button>

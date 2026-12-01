@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { formatNumber } from '@/lib/catalog';
 import { EMPTY_GOALS } from '@/lib/macros';
 import { jsonResponse, mockFetch, signIn } from '@/test/helpers';
 import { macroGoals } from '@/test/fixtures';
@@ -141,6 +142,60 @@ describe('MacroGoalsCard', () => {
       'No pudimos conectar con el servidor',
     );
     expect(screen.queryByText('Guardamos tus metas.')).toBeNull();
+  });
+
+  describe('estimación de los macros', () => {
+    it('muestra cuántas calorías suman los macros guardados', async () => {
+      mockFetch(jsonResponse(macroGoals));
+      render(<MacroGoalsCard />);
+
+      expect(
+        await screen.findByText(
+          `Tus macros suman ≈ ${formatNumber(2003)} kcal`,
+        ),
+      ).toBeVisible();
+      expect(screen.getByText('Proteína 30 %')).toBeVisible();
+    });
+
+    it('se actualiza mientras se escribe', async () => {
+      mockFetch(jsonResponse(macroGoals));
+      const user = userEvent.setup();
+      render(<MacroGoalsCard />);
+      await fill(user, PROTEIN, '100');
+
+      expect(
+        screen.getByText(`Tus macros suman ≈ ${formatNumber(1803)} kcal`),
+      ).toBeVisible();
+    });
+
+    it('avisa si los macros se alejan de las calorías escritas', async () => {
+      mockFetch(jsonResponse(macroGoals));
+      const user = userEvent.setup();
+      render(<MacroGoalsCard />);
+      expect(await screen.findByText(/Tus macros suman/)).toBeVisible();
+      expect(screen.queryByText(/Queda lejos/)).toBeNull();
+
+      await fill(user, CALORIES, '3000');
+
+      expect(screen.getByText(/Queda lejos/)).toBeVisible();
+    });
+
+    it('no aparece mientras falte un valor o alguno no sea válido', async () => {
+      mockFetch(jsonResponse(EMPTY_GOALS));
+      const user = userEvent.setup();
+      render(<MacroGoalsCard />);
+      await fill(user, CALORIES, '2000');
+      await fill(user, PROTEIN, '150');
+      await fill(user, CARBS, '200');
+
+      expect(screen.queryByText(/Tus macros suman/)).toBeNull();
+
+      await fill(user, FAT, 'mucha');
+      expect(screen.queryByText(/Tus macros suman/)).toBeNull();
+
+      await fill(user, FAT, '67');
+      expect(screen.getByText(/Tus macros suman/)).toBeVisible();
+    });
   });
 
   it('muestra el error al cargar y permite reintentar', async () => {
