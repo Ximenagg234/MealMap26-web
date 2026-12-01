@@ -8,6 +8,7 @@ describe('store de la lista de compras', () => {
 
   it('empieza vacía y sin cargar', () => {
     expect(useShoppingListStore.getState()).toMatchObject({
+      weekStartDate: null,
       items: [],
       status: 'idle',
       error: null,
@@ -23,6 +24,7 @@ describe('store de la lista de compras', () => {
 
     expect(fetchMock.mock.calls[0][0]).toBe('/backend/meal-plan/shopping-list');
     expect(useShoppingListStore.getState()).toMatchObject({
+      weekStartDate: '2026-11-30',
       items: shoppingItems,
       status: 'ready',
     });
@@ -34,6 +36,7 @@ describe('store de la lista de compras', () => {
     await useShoppingListStore.getState().load();
 
     expect(useShoppingListStore.getState()).toMatchObject({
+      weekStartDate: null,
       items: [],
       status: 'ready',
       error: null,
@@ -53,11 +56,16 @@ describe('store de la lista de compras', () => {
   });
 
   it('olvida la lista anterior al volver a cargar', async () => {
-    useShoppingListStore.setState({ items: shoppingItems, status: 'ready' });
+    useShoppingListStore.setState({
+      weekStartDate: '2026-11-30',
+      items: shoppingItems,
+      status: 'ready',
+    });
     mockFetch(jsonResponse({ message: 'Sesión vencida' }, 403));
 
     await useShoppingListStore.getState().load();
 
     expect(useShoppingListStore.getState().items).toEqual([]);
+    expect(useShoppingListStore.getState().weekStartDate).toBeNull();
   });
 });

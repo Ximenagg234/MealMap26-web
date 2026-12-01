@@ -5,6 +5,8 @@ import { authRequest } from './auth-store';
 import { errorMessage, type Status } from './create-resource-store';
 
 type ShoppingListState = {
+  // Lunes de la semana de la lista; null mientras no hay lista
+  weekStartDate: string | null;
   items: ShoppingItem[];
   status: Status;
   error: string | null;
@@ -15,18 +17,19 @@ type ShoppingListResponse = { weekStartDate: string; items: ShoppingItem[] };
 
 // Los ingredientes que hay que comprar para el plan de la semana
 export const useShoppingListStore = create<ShoppingListState>()((set) => ({
+  weekStartDate: null,
   items: [],
   status: 'idle',
   error: null,
 
   async load() {
     // Siempre se vuelve a pedir: el plan pudo cambiar desde la última vez
-    set({ items: [], status: 'loading', error: null });
+    set({ weekStartDate: null, items: [], status: 'loading', error: null });
     try {
-      const { items } = await authRequest<ShoppingListResponse>(
+      const { weekStartDate, items } = await authRequest<ShoppingListResponse>(
         '/meal-plan/shopping-list',
       );
-      set({ items, status: 'ready' });
+      set({ weekStartDate, items, status: 'ready' });
     } catch (error) {
       // La API responde 404 cuando no hay plan: no hay nada que comprar, y no es un error
       if (error instanceof ApiError && error.status === 404) {

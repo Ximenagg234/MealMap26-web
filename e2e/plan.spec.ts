@@ -82,6 +82,10 @@ test('guarda las metas, genera el plan y recorre los días y la lista de compras
     page.getByRole('tabpanel').getByRole('listitem').first(),
   ).toBeVisible();
 
+  // Lo que se marca pasa a "Comprados"
+  await page.getByRole('tabpanel').getByRole('checkbox').first().check();
+  await expect(page.getByText('Comprados (1)')).toBeVisible();
+
   await page.getByRole('tab', { name: 'Mi plan' }).click();
   await page.getByRole('button', { name: 'Volver a generar' }).click();
   await expect(page.getByRole('alertdialog')).toContainText(

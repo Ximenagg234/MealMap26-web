@@ -252,7 +252,9 @@ describe('página del plan semanal', () => {
         await screen.findByRole('tab', { name: 'Lista de compras' }),
       );
 
-      expect(await screen.findByText('500 g de arroz')).toBeVisible();
+      expect(
+        await screen.findByRole('checkbox', { name: '500 g de arroz' }),
+      ).toBeVisible();
       expect(
         screen.getByRole('tabpanel', { name: 'Lista de compras' }),
       ).toBeVisible();
@@ -268,7 +270,7 @@ describe('página del plan semanal', () => {
       await user.click(
         await screen.findByRole('tab', { name: 'Lista de compras' }),
       );
-      await screen.findByText('500 g de arroz');
+      await screen.findByRole('checkbox', { name: '500 g de arroz' });
 
       await user.click(screen.getByRole('tab', { name: 'Mi plan' }));
 
