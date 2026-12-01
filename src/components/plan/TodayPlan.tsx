@@ -16,7 +16,6 @@ import { DaySummary } from './DaySummary';
 function TodaySummary({ day, goals }: { day: PlanDay; goals: MacroGoals }) {
   return (
     <>
-      <DayMeals meals={day.meals} />
       <section
         aria-labelledby="today-progress-title"
         className="flex flex-col gap-3"
@@ -25,6 +24,15 @@ function TodaySummary({ day, goals }: { day: PlanDay; goals: MacroGoals }) {
           Avance de hoy
         </h3>
         <DaySummary totals={day.totals} goals={goals} />
+      </section>
+      <section
+        aria-labelledby="today-meals-title"
+        className="flex flex-col gap-3"
+      >
+        <h3 id="today-meals-title" className="text-lg font-semibold">
+          Comidas de hoy
+        </h3>
+        <DayMeals meals={day.meals} />
       </section>
       <Link href="/plan" className={buttonStyles('secondary')}>
         Ver el plan completo
@@ -47,7 +55,7 @@ export function TodayPlan() {
 
   return (
     <section aria-labelledby="today-title" className="flex flex-col gap-4">
-      <h2 id="today-title" className="text-lg font-semibold">
+      <h2 id="today-title" className="sr-only">
         Tu día de hoy
       </h2>
       <DataState

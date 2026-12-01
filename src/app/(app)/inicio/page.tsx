@@ -1,6 +1,5 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { TodayPlan } from '@/components/plan/TodayPlan';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -19,21 +18,22 @@ export default function HomePage() {
     <>
       <PageHeader title="Hola" description="¿Qué quieres hacer hoy?" />
       {user.role === 'USER' && <TodayPlan />}
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-2 gap-3">
         {shortcuts.map(({ href, label, description, icon: Icon }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex h-full items-center gap-4 rounded-card bg-card p-4 shadow-soft transition duration-200 hover:bg-soft"
+              className="flex h-full flex-col gap-3 rounded-card bg-card p-4 shadow-soft transition duration-200 hover:bg-soft"
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-soft">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-soft">
                 <Icon aria-hidden className="size-5" />
               </span>
-              <span className="flex-1">
-                <span className="block font-semibold">{label}</span>
-                <span className="block text-sm text-muted">{description}</span>
+              <span className="flex flex-col gap-1">
+                <span className="font-semibold">{label}</span>
+                <span className="hidden text-sm text-muted sm:block">
+                  {description}
+                </span>
               </span>
-              <ChevronRight aria-hidden className="size-5 text-muted" />
             </Link>
           </li>
         ))}

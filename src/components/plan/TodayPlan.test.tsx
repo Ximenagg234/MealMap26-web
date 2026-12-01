@@ -48,6 +48,24 @@ describe('TodayPlan', () => {
     expect(document.querySelectorAll('svg[data-fraction]')).toHaveLength(4);
   });
 
+  it('pone primero el avance del día y después las comidas', async () => {
+    routeFetch({
+      'GET /meal-plan': jsonResponse(weeklyPlan),
+      'GET /users/me/macros': jsonResponse(macroGoals),
+    });
+    render(<TodayPlan />);
+
+    const progress = await screen.findByRole('heading', {
+      name: 'Avance de hoy',
+    });
+    const meals = screen.getByRole('heading', { name: 'Comidas de hoy' });
+
+    expect(
+      progress.compareDocumentPosition(meals) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('enlaza al plan completo', async () => {
     routeFetch({
       'GET /meal-plan': jsonResponse(weeklyPlan),
