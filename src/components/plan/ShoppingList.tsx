@@ -1,5 +1,6 @@
 'use client';
 
+import { ShoppingBasket } from 'lucide-react';
 import { useEffect } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { DataState } from '@/components/ui/DataState';
@@ -28,6 +29,7 @@ export function ShoppingList() {
       error={error}
       isEmpty={items.length === 0}
       emptyTitle="Tu lista está vacía"
+      emptyIcon={ShoppingBasket}
       emptyDescription="Cuando tengas un plan, aquí verás qué comprar para cumplirlo."
       onRetry={() => void load()}
     >

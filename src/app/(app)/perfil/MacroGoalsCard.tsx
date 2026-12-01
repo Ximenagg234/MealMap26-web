@@ -1,5 +1,6 @@
 'use client';
 
+import { Target } from 'lucide-react';
 import { useEffect } from 'react';
 import { DataState } from '@/components/ui/DataState';
 import { EMPTY_GOALS } from '@/lib/macros';
@@ -34,6 +35,7 @@ export function MacroGoalsCard() {
         error={error}
         isEmpty={goals === EMPTY_GOALS}
         emptyTitle="Sin metas"
+        emptyIcon={Target}
         emptyDescription="Todavía no hay metas guardadas."
         onRetry={() => void load()}
       >

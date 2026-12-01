@@ -1,5 +1,6 @@
 'use client';
 
+import { Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { UserRow } from '@/components/admin/UserRow';
 import { Alert } from '@/components/ui/Alert';
@@ -73,6 +74,7 @@ function UsersAdmin({ selfId }: { selfId: string }) {
         error={error}
         isEmpty={visible.length === 0}
         emptyTitle="No hay usuarios"
+        emptyIcon={Users}
         emptyDescription={
           search
             ? 'Ninguno coincide con la búsqueda.'

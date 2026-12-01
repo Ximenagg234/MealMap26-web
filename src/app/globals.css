@@ -122,7 +122,16 @@ body {
   }
 }
 
+/* Los avisos de vacío entran con un fundido y subiendo un poco: solo transform y opacity */
+@keyframes empty-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 @theme inline {
+  --animate-empty-state-in: empty-state-in 300ms ease-out;
   --animate-pill-rise: pill-rise 300ms ease-out;
   --animate-quick-add-pop: quick-add-pop 300ms ease-out;
 }

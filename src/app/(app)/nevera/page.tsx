@@ -1,5 +1,6 @@
 'use client';
 
+import { ChefHat, Refrigerator } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { IngredientPicker } from '@/components/fridge/IngredientPicker';
@@ -85,6 +86,7 @@ export default function FridgePage() {
           error={catalog.status === 'error' ? catalog.error : fridge.error}
           isEmpty={ingredients.length === 0}
           emptyTitle="No hay ingredientes"
+          emptyIcon={Refrigerator}
           emptyDescription="El catálogo todavía no tiene alimentos."
           onRetry={() => {
             void load();
@@ -115,6 +117,7 @@ export default function FridgePage() {
           error={fridge.suggestionsError}
           isEmpty={fridge.suggestions.length === 0}
           emptyTitle="Sin sugerencias"
+          emptyIcon={ChefHat}
           emptyDescription="Agrega más ingredientes o permite que falten algunos."
           onRetry={() => void loadSuggestions(Number(maxMissing))}
         >

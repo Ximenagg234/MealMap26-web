@@ -1,4 +1,4 @@
-import { SearchX } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Status } from '@/stores/create-resource-store';
 import { Alert } from './Alert';
@@ -7,8 +7,18 @@ import { EmptyState } from './EmptyState';
 
 // El vacío es un aviso con título y descripción, o un contenido propio (por ejemplo con una acción)
 type EmptyProps =
-  | { emptyTitle: string; emptyDescription: string; emptyContent?: never }
-  | { emptyContent: ReactNode; emptyTitle?: never; emptyDescription?: never };
+  | {
+      emptyTitle: string;
+      emptyDescription: string;
+      emptyIcon?: LucideIcon;
+      emptyContent?: never;
+    }
+  | {
+      emptyContent: ReactNode;
+      emptyTitle?: never;
+      emptyDescription?: never;
+      emptyIcon?: never;
+    };
 
 type DataStateProps = EmptyProps & {
   status: Status;
@@ -43,7 +53,7 @@ export function DataState(props: DataStateProps) {
     if (props.emptyTitle === undefined) return <>{props.emptyContent}</>;
     return (
       <EmptyState
-        icon={SearchX}
+        icon={props.emptyIcon}
         title={props.emptyTitle}
         description={props.emptyDescription}
       />
