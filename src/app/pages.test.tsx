@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
-import { jsonResponse, mockFetch, signIn } from '@/test/helpers';
+import { macroGoals } from '@/test/fixtures';
+import { jsonResponse, routeFetch, signIn } from '@/test/helpers';
 import { useAuthStore } from '@/stores/auth-store';
 import HomePage from './(app)/inicio/page';
 import PrivateLayout from './(app)/layout';
@@ -80,10 +81,14 @@ describe('área privada', () => {
   });
 
   it('el perfil muestra el rol y permite cerrar sesión', async () => {
-    mockFetch(jsonResponse(null, 204));
+    routeFetch({
+      'GET /users/me/macros': jsonResponse(macroGoals),
+      'POST /auth/logout': jsonResponse(null, 204),
+    });
     signIn('ADMIN');
     render(<ProfilePage />);
     expect(screen.getByText('Administrador')).toBeVisible();
+    expect(await screen.findByLabelText('Calorías (kcal)')).toHaveValue('2000');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Cerrar sesión' }),

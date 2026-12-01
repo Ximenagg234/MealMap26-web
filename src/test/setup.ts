@@ -4,12 +4,14 @@ import { afterEach, vi } from 'vitest';
 import { useAuthStore } from '@/stores/auth-store';
 import { resetCatalogStores } from '@/stores/catalog-stores';
 import { useFridgeStore } from '@/stores/fridge-store';
+import { useMacrosStore } from '@/stores/macros-store';
 
 afterEach(() => {
   cleanup();
   useAuthStore.setState({ token: null, user: null });
   resetCatalogStores();
   useFridgeStore.setState(useFridgeStore.getInitialState(), true);
+  useMacrosStore.setState(useMacrosStore.getInitialState(), true);
   localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();

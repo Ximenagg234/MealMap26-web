@@ -5,6 +5,14 @@ import type {
   RecipeSummary,
   Suggestion,
 } from '@/lib/catalog';
+import type { MacroGoals } from '@/lib/macros';
+
+export const macroGoals: MacroGoals = {
+  dailyCalories: 2000,
+  dailyProtein: 150,
+  dailyCarbs: 200,
+  dailyFat: 67,
+};
 
 export const category: Category = { id: 'cat-1', name: 'Alto en proteína' };
 

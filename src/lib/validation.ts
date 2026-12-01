@@ -14,3 +14,20 @@ export const newPasswordSchema = z
 export const totpCodeSchema = z
   .string()
   .regex(/^\d{6}$/, 'El código tiene 6 dígitos');
+
+// El campo llega como texto del formulario y sale como entero dentro de los límites de la API
+const goalSchema = (min: number, max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, 'Escribe un número')
+    .regex(/^\d+$/, 'Usa un número entero')
+    .transform(Number)
+    .pipe(z.number().min(min, `Mínimo ${min}`).max(max, `Máximo ${max}`));
+
+export const macroGoalsSchema = z.object({
+  dailyCalories: goalSchema(500, 10000),
+  dailyProtein: goalSchema(0, 1000),
+  dailyCarbs: goalSchema(0, 1500),
+  dailyFat: goalSchema(0, 500),
+});
