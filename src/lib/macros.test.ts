@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { macroGoals } from '@/test/fixtures';
+import { EMPTY_GOALS, hasAllGoals, MACRO_FIELDS } from './macros';
+
+describe('metas de macros', () => {
+  it('reconoce cuando las cuatro metas están configuradas', () => {
+    expect(hasAllGoals(macroGoals)).toBe(true);
+  });
+
+  it('una meta en 0 cuenta como configurada', () => {
+    expect(hasAllGoals({ ...macroGoals, dailyFat: 0 })).toBe(true);
+  });
+
+  it.each(MACRO_FIELDS.map(({ key }) => key))(
+    'si falta %s no están completas',
+    (key) => {
+      expect(hasAllGoals({ ...macroGoals, [key]: null })).toBe(false);
+    },
+  );
+
+  it('sin ninguna meta no están completas', () => {
+    expect(hasAllGoals(EMPTY_GOALS)).toBe(false);
+  });
+
+  it('cada campo une la meta con el macro del plan y su etiqueta', () => {
+    expect(
+      MACRO_FIELDS.map(({ key, macro, label }) => [key, macro, label]),
+    ).toEqual([
+      ['dailyCalories', 'calories', 'Calorías (kcal)'],
+      ['dailyProtein', 'protein', 'Proteína (g)'],
+      ['dailyCarbs', 'carbs', 'Carbohidratos (g)'],
+      ['dailyFat', 'fat', 'Grasas (g)'],
+    ]);
+  });
+});

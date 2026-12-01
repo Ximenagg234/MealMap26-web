@@ -9,7 +9,6 @@ import HomePage from './(app)/inicio/page';
 import PrivateLayout from './(app)/layout';
 import ProfilePage from './(app)/perfil/page';
 import UsersAdminPage from './(app)/admin/usuarios/page';
-import MealPlanPage from './(app)/plan/page';
 import LoginPage from './login/page';
 import WelcomePage from './page';
 import RegisterPage from './registro/page';
@@ -97,12 +96,12 @@ describe('área privada', () => {
     expect(useAuthStore.getState().user).toBeNull();
   });
 
-  it.each([
-    ['Plan semanal', MealPlanPage],
-    ['Usuarios', UsersAdminPage],
-  ])('la sección %s tiene su título', (title, Page) => {
-    render(<Page />);
+  it.each([['Usuarios', UsersAdminPage]])(
+    'la sección %s tiene su título',
+    (title, Page) => {
+      render(<Page />);
 
-    expect(screen.getByRole('heading', { name: title })).toBeVisible();
-  });
+      expect(screen.getByRole('heading', { name: title })).toBeVisible();
+    },
+  );
 });

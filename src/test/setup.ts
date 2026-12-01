@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { resetCatalogStores } from '@/stores/catalog-stores';
 import { useFridgeStore } from '@/stores/fridge-store';
 import { useMacrosStore } from '@/stores/macros-store';
+import { useMealPlanStore } from '@/stores/meal-plan-store';
 
 afterEach(() => {
   cleanup();
@@ -12,6 +13,7 @@ afterEach(() => {
   resetCatalogStores();
   useFridgeStore.setState(useFridgeStore.getInitialState(), true);
   useMacrosStore.setState(useMacrosStore.getInitialState(), true);
+  useMealPlanStore.setState(useMealPlanStore.getInitialState(), true);
   localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();

@@ -6,6 +6,7 @@ import type {
   Suggestion,
 } from '@/lib/catalog';
 import type { MacroGoals } from '@/lib/macros';
+import type { MealType, WeeklyPlan } from '@/lib/meal-plan';
 
 export const macroGoals: MacroGoals = {
   dailyCalories: 2000,
@@ -101,3 +102,35 @@ export const suggestions: Suggestion[] = [
     canPrepare: false,
   },
 ];
+
+const MEAL_TYPES: MealType[] = ['BREAKFAST', 'LUNCH', 'DINNER', 'SNACK'];
+
+// Siete días con cuatro comidas cada uno; el nombre de las recetas y el total cambian por día
+export const weeklyPlan: WeeklyPlan = {
+  id: 'plan-1',
+  weekStartDate: '2026-11-30',
+  days: Array.from({ length: 7 }, (_, index) => {
+    const dayOfWeek = index + 1;
+    return {
+      dayOfWeek,
+      meals: MEAL_TYPES.map((mealType) => ({
+        mealType,
+        recipe: {
+          id: `rec-${mealType.toLowerCase()}-${dayOfWeek}`,
+          name: `Receta ${mealType.toLowerCase()} ${dayOfWeek}`,
+          prepTimeMinutes: 15,
+          calories: 450,
+          protein: 35,
+          carbs: 50,
+          fat: 15,
+        },
+      })),
+      totals: {
+        calories: 1800 + dayOfWeek * 10,
+        protein: 140,
+        carbs: 190,
+        fat: 60,
+      },
+    };
+  }),
+};
