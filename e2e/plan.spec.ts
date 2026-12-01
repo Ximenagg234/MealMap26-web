@@ -86,6 +86,11 @@ test('guarda las metas, genera el plan y recorre los días y la lista de compras
   await page.getByRole('tabpanel').getByRole('checkbox').first().click();
   await expect(page.getByText('Comprados (1)')).toBeVisible();
 
+  // La marca la guarda la API: sigue ahí después de recargar
+  await page.reload();
+  await page.getByRole('tab', { name: 'Lista de compras' }).click();
+  await expect(page.getByText('Comprados (1)')).toBeVisible();
+
   await page.getByRole('tab', { name: 'Mi plan' }).click();
   await page.getByRole('button', { name: 'Volver a generar' }).click();
   await expect(page.getByRole('alertdialog')).toContainText(

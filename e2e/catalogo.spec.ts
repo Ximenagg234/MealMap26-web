@@ -67,6 +67,7 @@ test('el administrador crea un ingrediente y una receta con él', async ({
   await page.getByRole('tab', { name: 'Ingredientes' }).click();
   await page.getByRole('button', { name: 'Nuevo ingrediente' }).click();
   await page.getByLabel('Nombre').fill(ingredient);
+  await page.getByLabel('Tipo').selectOption({ label: 'Frescos' });
   await page.getByLabel('Calorías por 100 g (kcal)').fill('200');
   await page.getByLabel('Proteína por 100 g (g)').fill('10');
   await page.getByLabel('Carbohidratos por 100 g (g)').fill('20');
