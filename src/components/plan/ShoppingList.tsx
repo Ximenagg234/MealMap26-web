@@ -6,6 +6,7 @@ import { DataState } from '@/components/ui/DataState';
 import { Notice } from '@/components/ui/Notice';
 import { groupShoppingItems } from '@/lib/shopping';
 import { useShoppingListStore } from '@/stores/shopping-list-store';
+import { ShoppingProgress } from './ShoppingProgress';
 import { ShoppingRow } from './ShoppingRow';
 
 // La lista de compras de la semana: por tipo de ingrediente, con casillas para marcar lo comprado
@@ -30,13 +31,11 @@ export function ShoppingList() {
       emptyDescription="Cuando tengas un plan, aquí verás qué comprar para cumplirlo."
       onRetry={() => void load()}
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 pb-16">
         {toggleError && <Alert message={toggleError} />}
-        <p className="text-sm text-muted">
-          {`${done.length} de ${items.length} comprados`}
-        </p>
+        {/* El aviso sube para no taparse con la píldora de avance */}
         {pending.length === 0 && (
-          <Notice message="¡Listo! Ya compraste todo." />
+          <Notice message="¡Listo! Ya compraste todo." raised />
         )}
 
         {groupShoppingItems(pending).map(({ type, title, items: grouped }) => (
@@ -81,6 +80,7 @@ export function ShoppingList() {
             </ul>
           </details>
         )}
+        <ShoppingProgress done={done.length} total={items.length} />
       </div>
     </DataState>
   );

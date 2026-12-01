@@ -78,6 +78,25 @@ describe('ShoppingList', () => {
     expect(await screen.findByText('0 de 2 comprados')).toBeVisible();
   });
 
+  it('muestra el avance de la compra como barra de progreso', async () => {
+    mockFetch(list(boughtRice), saved());
+    const user = userEvent.setup();
+    render(<ShoppingList />);
+
+    const bar = await screen.findByRole('progressbar', {
+      name: 'Avance de la compra',
+    });
+    expect(bar).toHaveAttribute('aria-valuenow', '1');
+    expect(bar).toHaveAttribute('aria-valuemin', '0');
+    expect(bar).toHaveAttribute('aria-valuemax', '2');
+    expect(bar).toHaveAccessibleDescription('');
+    expect(bar).toHaveAttribute('aria-valuetext', '1 de 2 comprados');
+
+    await user.click(screen.getByRole('checkbox', { name: CHICKEN }));
+
+    expect(bar).toHaveAttribute('aria-valuenow', '2');
+  });
+
   it('pasa a "Comprados" lo que se marca, sin esperar a la API', async () => {
     const fetchMock = mockFetch(list());
     let finish!: (response: Response) => void;

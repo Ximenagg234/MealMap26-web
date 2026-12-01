@@ -103,6 +103,18 @@ body {
   outline-offset: 2px;
 }
 
+/* Entra de abajo con un fundido: solo transform y opacity */
+@keyframes pill-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@theme inline {
+  --animate-pill-rise: pill-rise 300ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

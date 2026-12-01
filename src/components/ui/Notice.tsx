@@ -8,7 +8,14 @@ const VISIBLE_MS = 4000;
 
 // Confirmación de una acción que salió bien: flota sobre la pantalla, se anuncia sin interrumpir y se va sola.
 // Cada aviso nuevo es un montaje nuevo, así que el temporizador arranca de cero.
-export function Notice({ message }: { message: string }) {
+export function Notice({
+  message,
+  raised = false,
+}: {
+  message: string;
+  // Más arriba de lo normal, para dejar libre lo que ya flota abajo (la píldora de la compra)
+  raised?: boolean;
+}) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -20,7 +27,9 @@ export function Notice({ message }: { message: string }) {
 
   return (
     // Sobre la barra de pestañas en el celular y abajo a la derecha en pantallas grandes
-    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-40 flex justify-center lg:inset-x-auto lg:right-6 lg:bottom-6">
+    <div
+      className={`pointer-events-none fixed inset-x-4 z-40 flex justify-center lg:inset-x-auto lg:right-6 ${raised ? 'bottom-40 lg:bottom-24' : 'bottom-24 lg:bottom-6'}`}
+    >
       <div
         role="status"
         className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-button bg-hero py-3 pr-2 pl-4 text-sm font-medium text-on-hero shadow-soft"
