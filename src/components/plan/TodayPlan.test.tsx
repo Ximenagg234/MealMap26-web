@@ -42,10 +42,10 @@ describe('TodayPlan', () => {
     expect(
       screen.queryByRole('link', { name: /Receta breakfast 1/ }),
     ).toBeNull();
-    expect(
-      screen.getByText(`${formatNumber(1830)} / ${formatNumber(2000)} kcal`),
-    ).toBeVisible();
-    expect(screen.getAllByRole('progressbar')).toHaveLength(4);
+    expect(screen.getByRole('region', { name: 'Calorías' })).toHaveTextContent(
+      `${formatNumber(1830)} / ${formatNumber(2000)}`,
+    );
+    expect(document.querySelectorAll('svg[data-fraction]')).toHaveLength(4);
   });
 
   it('enlaza al plan completo', async () => {

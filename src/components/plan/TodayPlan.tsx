@@ -11,7 +11,7 @@ import { todayDayOfWeek, type PlanDay } from '@/lib/meal-plan';
 import { selectGoalsMissing, useMacrosStore } from '@/stores/macros-store';
 import { useMealPlanStore } from '@/stores/meal-plan-store';
 import { DayMeals } from './DayMeals';
-import { DayTotals } from './DayTotals';
+import { DaySummary } from './DaySummary';
 
 function TodaySummary({ day, goals }: { day: PlanDay; goals: MacroGoals }) {
   return (
@@ -19,12 +19,12 @@ function TodaySummary({ day, goals }: { day: PlanDay; goals: MacroGoals }) {
       <DayMeals meals={day.meals} />
       <section
         aria-labelledby="today-progress-title"
-        className="flex flex-col gap-4 rounded-card bg-card p-6 shadow-soft"
+        className="flex flex-col gap-3"
       >
         <h3 id="today-progress-title" className="text-lg font-semibold">
           Avance de hoy
         </h3>
-        <DayTotals totals={day.totals} goals={goals} />
+        <DaySummary totals={day.totals} goals={goals} />
       </section>
       <Link href="/plan" className={buttonStyles('secondary')}>
         Ver el plan completo

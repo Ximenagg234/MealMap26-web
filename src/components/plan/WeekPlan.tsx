@@ -13,7 +13,7 @@ import {
 } from '@/lib/meal-plan';
 import { DayMeals } from './DayMeals';
 import { DaySelector } from './DaySelector';
-import { DayTotals } from './DayTotals';
+import { DaySummary } from './DaySummary';
 
 type WeekPlanProps = {
   plan: WeeklyPlan;
@@ -45,12 +45,12 @@ export function WeekPlan({ plan, goals, onRegenerate }: WeekPlanProps) {
       <DayMeals meals={day.meals} />
       <section
         aria-labelledby="day-totals-title"
-        className="flex flex-col gap-4 rounded-card bg-card p-6 shadow-soft"
+        className="flex flex-col gap-3"
       >
         <h2 id="day-totals-title" className="text-lg font-semibold">
           Total del día
         </h2>
-        <DayTotals totals={day.totals} goals={goals} />
+        <DaySummary totals={day.totals} goals={goals} />
       </section>
       <Button variant="secondary" onClick={onRegenerate}>
         Volver a generar

@@ -64,10 +64,8 @@ describe('página del plan semanal', () => {
     render(<MealPlanPage />);
 
     expect(
-      await screen.findByText(
-        `${formatNumber(1830)} / ${formatNumber(2000)} kcal`,
-      ),
-    ).toBeVisible();
+      await screen.findByRole('region', { name: 'Calorías' }),
+    ).toHaveTextContent(`${formatNumber(1830)} / ${formatNumber(2000)}`);
   });
 
   it('muestra el plan aunque no se puedan leer las metas', async () => {
@@ -80,8 +78,9 @@ describe('página del plan semanal', () => {
     expect(
       await screen.findByRole('link', { name: /Receta breakfast 3/ }),
     ).toBeVisible();
-    expect(screen.getByText(`${formatNumber(1830)} kcal`)).toBeVisible();
-    expect(screen.queryByRole('progressbar')).toBeNull();
+    const calories = screen.getByRole('region', { name: 'Calorías' });
+    expect(calories).toHaveTextContent(formatNumber(1830));
+    expect(calories).not.toHaveTextContent('/');
   });
 
   describe('sin plan', () => {
