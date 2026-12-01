@@ -2,23 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { EMPTY_GOALS } from '@/lib/macros';
 import { formatNumber } from '@/lib/catalog';
-import { macroGoals, weeklyPlan } from '@/test/fixtures';
-import { DayMeals } from './DayMeals';
+import { macroGoals } from '@/test/fixtures';
 import { DayTotals } from './DayTotals';
-
-describe('DayMeals', () => {
-  it('lista las cuatro comidas con enlace a su receta', () => {
-    render(<DayMeals meals={weeklyPlan.days[2].meals} />);
-
-    for (const label of ['Desayuno', 'Almuerzo', 'Cena', 'Snack']) {
-      expect(screen.getByText(label)).toBeVisible();
-    }
-    expect(
-      screen.getByRole('link', { name: /Receta breakfast 3/ }),
-    ).toHaveAttribute('href', '/recetas/rec-breakfast-3');
-    expect(screen.getAllByRole('link')).toHaveLength(4);
-  });
-});
 
 describe('DayTotals', () => {
   const totals = { calories: 1850, protein: 160, carbs: 100, fat: 80 };

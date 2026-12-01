@@ -27,6 +27,11 @@
   --soft: var(--brand-lime-100);
   --focus: var(--brand-lime-700);
   --danger: #b4232a;
+
+  /* Un color por macro, el mismo en toda la aplicación */
+  --macro-protein: var(--accent-berry-700);
+  --macro-carbs: var(--accent-amber-500);
+  --macro-fat: var(--brand-lime-700);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,6 +45,8 @@
     --soft: #26301c;
     --focus: var(--brand-lime-500);
     --danger: #ff8a8e;
+    --macro-protein: #e8789f;
+    --macro-fat: var(--brand-lime-300);
   }
 }
 
@@ -54,6 +61,9 @@
   --color-soft: var(--soft);
   --color-focus: var(--focus);
   --color-danger: var(--danger);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-fat: var(--macro-fat);
   --color-hero: var(--ink-900);
   --color-hero-muted: var(--ink-300);
   --color-on-hero: var(--surface-0);
