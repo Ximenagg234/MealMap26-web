@@ -22,7 +22,7 @@ const MEAL_ICONS: Record<MealType, LucideIcon> = {
 // Las comidas de un día en filas compactas, cada una con enlace al detalle de su receta
 export function DayMeals({ meals }: { meals: PlanMeal[] }) {
   return (
-    <ul className="grid gap-3 lg:grid-cols-2">
+    <ul className="flex flex-col gap-3">
       {meals.map(({ mealType, recipe }) => {
         const Icon = MEAL_ICONS[mealType];
 
