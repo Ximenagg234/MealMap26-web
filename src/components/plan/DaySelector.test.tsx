@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DAY_NAMES, DAY_SHORT_NAMES } from '@/lib/meal-plan';
@@ -42,6 +42,19 @@ describe('DaySelector', () => {
     expect(screen.getByRole('button', { name: 'Sábado' })).not.toHaveAttribute(
       'aria-current',
     );
+  });
+
+  it('puede ser el mismo día el elegido y el de hoy', () => {
+    render(
+      <DaySelector days={chips} selected={3} today={3} onSelect={vi.fn()} />,
+    );
+
+    const day = screen.getByRole('button', { name: 'Miércoles' });
+    expect(day).toHaveAttribute('aria-pressed', 'true');
+    expect(day).toHaveAttribute('aria-current', 'date');
+    expect(
+      within(day).getByRole('progressbar', { name: 'Calorías del miércoles' }),
+    ).toHaveAttribute('aria-valuenow', '50');
   });
 
   it('dibuja un anillo por día con su avance', () => {

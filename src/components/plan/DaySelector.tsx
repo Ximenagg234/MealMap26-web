@@ -15,7 +15,7 @@ type DaySelectorProps = {
   onSelect: (dayOfWeek: number) => void;
 };
 
-// Los siete días con su abreviatura, su número y un anillo con el avance de calorías
+// Los siete días como píldoras con su número dentro de un anillo de calorías; la elegida se eleva y hoy lleva un punto
 export function DaySelector({
   days,
   selected,
@@ -41,28 +41,30 @@ export function DaySelector({
             aria-pressed={isSelected}
             aria-current={isToday ? 'date' : undefined}
             onClick={() => onSelect(day)}
-            className="flex min-w-0 flex-col items-center gap-1 rounded-button py-1 transition duration-200 hover:bg-soft"
+            className={`flex min-w-0 flex-col items-center gap-1 rounded-full px-0.5 py-2 transition duration-200 ${
+              isSelected
+                ? 'scale-105 bg-primary text-on-primary shadow-soft'
+                : 'hover:bg-soft'
+            }`}
           >
             <span
-              className={`text-xs font-semibold ${isToday ? 'text-text' : 'text-muted'}`}
+              className={`text-xs font-semibold ${isSelected || isToday ? '' : 'text-muted'}`}
             >
               {short}
             </span>
+            {/* Sobre la píldora de acento el arco usa el color de su texto para que se lea */}
             <Ring
               fraction={fraction}
-              size={40}
+              size={36}
               strokeWidth={3}
+              colorClass={isSelected ? 'text-on-primary' : undefined}
               label={`Calorías del ${name.toLowerCase()}`}
             >
-              <span
-                className={`grid size-8 place-items-center rounded-full text-sm font-bold ${isSelected ? 'bg-primary text-on-primary' : ''}`}
-              >
-                {number}
-              </span>
+              <span className="text-sm font-bold tabular-nums">{number}</span>
             </Ring>
             <span
               aria-hidden
-              className={`size-1 rounded-full ${isToday ? 'bg-focus' : ''}`}
+              className={`size-1 rounded-full ${isToday ? (isSelected ? 'bg-on-primary' : 'bg-focus') : ''}`}
             />
           </button>
         );
