@@ -88,6 +88,7 @@ export default function MealPlanPage() {
           </>
         ) : (
           <NoPlan
+            goals={macros.goals}
             goalsMissing={goalsMissing}
             loading={busy}
             onGenerate={() => void run()}
