@@ -10,7 +10,7 @@ export function ShoppingProgress({ done, total }: ShoppingProgressProps) {
   const fraction = done / total;
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-20 z-30 flex justify-center lg:bottom-6">
+    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-30 flex justify-center lg:bottom-6">
       <div className="animate-pill-rise pointer-events-auto flex w-full max-w-xs flex-col gap-2 rounded-full bg-hero px-5 py-3 text-on-hero shadow-soft">
         <span className="text-center text-sm font-semibold tabular-nums">
           {text}

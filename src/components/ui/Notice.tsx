@@ -28,7 +28,7 @@ export function Notice({
   return (
     // Sobre la barra de pestañas en el celular y abajo a la derecha en pantallas grandes
     <div
-      className={`pointer-events-none fixed inset-x-4 z-40 flex justify-center lg:inset-x-auto lg:right-6 ${raised ? 'bottom-40 lg:bottom-24' : 'bottom-24 lg:bottom-6'}`}
+      className={`pointer-events-none fixed inset-x-4 z-40 flex justify-center lg:inset-x-auto lg:right-6 ${raised ? 'bottom-44 lg:bottom-24' : 'bottom-24 lg:bottom-6'}`}
     >
       <div
         role="status"

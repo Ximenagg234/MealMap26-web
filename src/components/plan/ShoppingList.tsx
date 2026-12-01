@@ -33,7 +33,7 @@ export function ShoppingList() {
       emptyDescription="Cuando tengas un plan, aquí verás qué comprar para cumplirlo."
       onRetry={() => void load()}
     >
-      <div className="flex flex-col gap-5 pb-16">
+      <div className="flex flex-col gap-5 pb-20">
         {toggleError && <Alert message={toggleError} />}
         {/* El aviso sube para no taparse con la píldora de avance */}
         {pending.length === 0 && (
