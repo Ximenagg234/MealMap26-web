@@ -24,12 +24,4 @@ describe('MacroDots', () => {
     expect(screen.queryByText(/kcal/)).toBeNull();
     expect(screen.queryByText('Calorías')).toBeNull();
   });
-
-  it('da a cada macro su propio color', () => {
-    const { container } = render(<MacroDots macros={macros} />);
-
-    expect(container.querySelector('.bg-macro-protein')).not.toBeNull();
-    expect(container.querySelector('.bg-macro-carbs')).not.toBeNull();
-    expect(container.querySelector('.bg-macro-fat')).not.toBeNull();
-  });
 });

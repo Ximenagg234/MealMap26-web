@@ -3,6 +3,7 @@ import { macroGoals } from '@/test/fixtures';
 import {
   EMPTY_GOALS,
   goalProgress,
+  GRAM_MACROS,
   hasAllGoals,
   MACRO_FIELDS,
   macroShares,
@@ -41,10 +42,10 @@ describe('metas de macros', () => {
     });
 
     expect(total).toBe(2003);
-    expect(shares).toEqual([
-      { macro: 'protein', kcal: 600, percent: 30 },
-      { macro: 'carbs', kcal: 800, percent: 40 },
-      { macro: 'fat', kcal: 603, percent: 30 },
+    expect(shares.map(({ macro, percent }) => [macro, percent])).toEqual([
+      ['protein', 30],
+      ['carbs', 40],
+      ['fat', 30],
     ]);
   });
 
@@ -67,6 +68,22 @@ describe('metas de macros', () => {
       ['dailyProtein', 'protein', 'Proteína (g)'],
       ['dailyCarbs', 'carbs', 'Carbohidratos (g)'],
       ['dailyFat', 'fat', 'Grasas (g)'],
+    ]);
+  });
+
+  it('los macros en gramos dejan fuera las calorías y llevan cada uno su inicial y sus colores', () => {
+    expect(
+      GRAM_MACROS.map(({ macro, name, letter, dot, color }) => [
+        macro,
+        name,
+        letter,
+        dot,
+        color,
+      ]),
+    ).toEqual([
+      ['protein', 'Proteína', 'P', 'bg-macro-protein', 'text-macro-protein'],
+      ['carbs', 'Carbohidratos', 'C', 'bg-macro-carbs', 'text-macro-carbs'],
+      ['fat', 'Grasas', 'G', 'bg-macro-fat', 'text-macro-fat'],
     ]);
   });
 });

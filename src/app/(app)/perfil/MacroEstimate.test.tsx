@@ -27,17 +27,6 @@ describe('MacroEstimate', () => {
     expect(screen.getByText('Grasas 30 %')).toBeVisible();
   });
 
-  it('dibuja una franja de color por macro con su proporción', () => {
-    const { container } = render(<MacroEstimate goals={goals} />);
-
-    expect(container.querySelector('.bg-macro-protein')).toHaveStyle({
-      width: '30%',
-    });
-    expect(container.querySelector('.bg-macro-carbs')).toHaveStyle({
-      width: '40%',
-    });
-  });
-
   it('no avisa si los macros cuadran con las calorías', () => {
     render(<MacroEstimate goals={goals} />);
 

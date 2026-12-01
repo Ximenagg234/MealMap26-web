@@ -1,28 +1,11 @@
 import { formatNumber } from '@/lib/catalog';
-import { MACRO_FIELDS, macroShares } from '@/lib/macros';
+import { macroShares, type CompleteGoals } from '@/lib/macros';
 
 // Diferencia a partir de la cual se avisa de que los macros no cuadran con las calorías
 const TOLERANCE = 0.1;
 
-const DOTS = {
-  protein: 'bg-macro-protein',
-  carbs: 'bg-macro-carbs',
-  fat: 'bg-macro-fat',
-} as const;
-
-type MacroEstimateProps = {
-  goals: {
-    dailyCalories: number;
-    dailyProtein: number;
-    dailyCarbs: number;
-    dailyFat: number;
-  };
-};
-
-const NAMES = new Map(MACRO_FIELDS.map(({ macro, name }) => [macro, name]));
-
 // Cuántas calorías suman los macros escritos y cómo se reparten; avisa si se alejan de la meta
-export function MacroEstimate({ goals }: MacroEstimateProps) {
+export function MacroEstimate({ goals }: { goals: CompleteGoals }) {
   const { total, shares } = macroShares({
     protein: goals.dailyProtein,
     carbs: goals.dailyCarbs,
@@ -43,22 +26,15 @@ export function MacroEstimate({ goals }: MacroEstimateProps) {
         aria-hidden
         className="flex h-2 overflow-hidden rounded-full bg-border"
       >
-        {shares.map(({ macro, percent }) => (
-          <span
-            key={macro}
-            className={DOTS[macro]}
-            style={{ width: `${percent}%` }}
-          />
+        {shares.map(({ macro, dot, percent }) => (
+          <span key={macro} className={dot} style={{ width: `${percent}%` }} />
         ))}
       </div>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {shares.map(({ macro, percent }) => (
+        {shares.map(({ macro, name, dot, percent }) => (
           <li key={macro} className="flex items-center gap-1">
-            <span
-              aria-hidden
-              className={`size-2 rounded-full ${DOTS[macro]}`}
-            />
-            {`${NAMES.get(macro)} ${percent} %`}
+            <span aria-hidden className={`size-2 rounded-full ${dot}`} />
+            {`${name} ${percent} %`}
           </li>
         ))}
       </ul>

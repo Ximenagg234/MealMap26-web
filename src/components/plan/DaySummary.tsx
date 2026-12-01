@@ -7,25 +7,18 @@ import {
 } from 'lucide-react';
 import { Ring } from '@/components/ui/Ring';
 import { formatNumber, type Macros } from '@/lib/catalog';
-import { goalProgress, MACRO_FIELDS, type MacroGoals } from '@/lib/macros';
+import {
+  goalProgress,
+  GRAM_MACROS,
+  type GramMacro,
+  type MacroGoals,
+} from '@/lib/macros';
 
-// Ícono y color de cada macro; el orden y los colores son los mismos en toda la aplicación
-const MACRO_STYLES: Record<
-  'protein' | 'carbs' | 'fat',
-  { icon: LucideIcon; color: string }
-> = {
-  protein: { icon: Drumstick, color: 'text-macro-protein' },
-  carbs: { icon: Wheat, color: 'text-macro-carbs' },
-  fat: { icon: Droplet, color: 'text-macro-fat' },
+const MACRO_ICONS: Record<GramMacro, LucideIcon> = {
+  protein: Drumstick,
+  carbs: Wheat,
+  fat: Droplet,
 };
-
-const MACROS = MACRO_FIELDS.filter(
-  (
-    field,
-  ): field is (typeof MACRO_FIELDS)[number] & {
-    macro: keyof typeof MACRO_STYLES;
-  } => field.macro !== 'calories',
-);
 
 type DaySummaryProps = { totals: Macros; goals: MacroGoals };
 
@@ -62,8 +55,8 @@ export function DaySummary({ totals, goals }: DaySummaryProps) {
       </section>
 
       <ul className="grid grid-cols-3 gap-3">
-        {MACROS.map(({ key, macro, name }) => {
-          const { icon: Icon, color } = MACRO_STYLES[macro];
+        {GRAM_MACROS.map(({ key, macro, name, color }) => {
+          const Icon = MACRO_ICONS[macro];
           const goal = goals[key];
 
           return (
