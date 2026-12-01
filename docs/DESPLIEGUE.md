@@ -75,3 +75,5 @@ El frontend de plan, metas y usuarios llama a `GET /users/me/macros`, que existe
 
 1. Publica la API (MealMap26) y comprueba que `https://TU-API/api` lista `GET /users/me/macros`.
 2. Después publica el frontend (push a `main`).
+
+La lista de compras también depende de cambios de base de datos y de endpoints de la API: la columna `type` de los ingredientes, la tabla `shopping_checks` y `PATCH /meal-plan/shopping-list/bought`. Publica y migra la API antes que este frontend; si no, la lista no traerá `type` ni `bought` y marcar lo comprado responderá 404.
