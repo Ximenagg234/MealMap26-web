@@ -3,6 +3,22 @@
 export const UNITS = ['g', 'ml', 'unidad'] as const;
 export type Unit = (typeof UNITS)[number];
 
+// Dónde se compra o se guarda un ingrediente; el orden es el de los grupos en pantalla
+export const INGREDIENT_TYPES = [
+  'FRESH',
+  'PROTEIN',
+  'DAIRY',
+  'PANTRY',
+] as const;
+export type IngredientType = (typeof INGREDIENT_TYPES)[number];
+
+export const INGREDIENT_TYPE_LABELS: Record<IngredientType, string> = {
+  FRESH: 'Frescos',
+  PROTEIN: 'Proteínas',
+  DAIRY: 'Lácteos y huevos',
+  PANTRY: 'Despensa',
+};
+
 export type Category = { id: string; name: string };
 
 export type Ingredient = {
@@ -13,6 +29,7 @@ export type Ingredient = {
   carbsPer100g: number;
   fatPer100g: number;
   gramsPerUnit: number | null;
+  type: IngredientType;
 };
 
 // Macros por porción

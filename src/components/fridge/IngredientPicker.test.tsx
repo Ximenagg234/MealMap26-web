@@ -5,8 +5,18 @@ import type { Ingredient } from '@/lib/catalog';
 import { chicken, rice } from '@/test/fixtures';
 import { IngredientPicker } from './IngredientPicker';
 
-const broccoli: Ingredient = { ...chicken, id: 'ing-3', name: 'Brócoli' };
-const milk: Ingredient = { ...chicken, id: 'ing-4', name: 'Leche' };
+const broccoli: Ingredient = {
+  ...chicken,
+  id: 'ing-3',
+  name: 'Brócoli',
+  type: 'FRESH',
+};
+const milk: Ingredient = {
+  ...chicken,
+  id: 'ing-4',
+  name: 'Leche',
+  type: 'DAIRY',
+};
 const all = [chicken, rice, broccoli, milk];
 
 function setup(selected: string[] = [], disabled = false) {
@@ -91,6 +101,28 @@ describe('IngredientPicker', () => {
     for (const { name } of all) {
       expect(screen.getByRole('button', { name })).toBeVisible();
     }
+  });
+
+  it('filtra por el tipo de la API aunque el nombre diga otra cosa', async () => {
+    const repollo: Ingredient = {
+      ...chicken,
+      id: 'ing-5',
+      name: 'Repollo',
+      type: 'FRESH',
+    };
+    render(
+      <IngredientPicker
+        ingredients={[chicken, repollo]}
+        selectedIds={new Set()}
+        disabled={false}
+        onToggle={vi.fn()}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Proteínas' }));
+
+    expect(screen.getByRole('button', { name: chicken.name })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Repollo' })).toBeNull();
   });
 
   it('el filtro "Mi nevera" solo deja lo seleccionado', async () => {

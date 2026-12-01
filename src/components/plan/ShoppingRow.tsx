@@ -1,4 +1,4 @@
-import { ingredientVisual } from '@/lib/ingredient-visuals';
+import { ingredientEmoji } from '@/lib/ingredient-visuals';
 import type { ShoppingItem } from '@/lib/meal-plan';
 import { splitLabel } from '@/lib/shopping';
 
@@ -23,7 +23,7 @@ export function ShoppingRow({ item, checked, onToggle }: ShoppingRowProps) {
           className="size-5 shrink-0 accent-primary"
         />
         <span aria-hidden className="text-xl">
-          {ingredientVisual(item.name).emoji}
+          {ingredientEmoji(item.name)}
         </span>
         <span
           className={`flex-1 break-words ${checked ? 'text-muted line-through' : 'font-semibold'}`}

@@ -1,4 +1,8 @@
-import { GROUPS, ingredientVisual, type Group } from './ingredient-visuals';
+import {
+  INGREDIENT_TYPE_LABELS,
+  INGREDIENT_TYPES,
+  type IngredientType,
+} from './catalog';
 import type { ShoppingItem } from './meal-plan';
 
 // "1,06 kg de pechuga de pollo" -> cantidad "1,06 kg" y texto "pechuga de pollo"
@@ -12,17 +16,17 @@ export function splitLabel(label: string): {
     : { quantity: label.slice(0, index), text: label.slice(index + 4) };
 }
 
-type ShoppingGroup = { group: Group; title: string; items: ShoppingItem[] };
+type ShoppingGroup = {
+  type: IngredientType;
+  title: string;
+  items: ShoppingItem[];
+};
 
-// Agrupa por tipo, en el mismo orden que la nevera, y omite los grupos sin ingredientes
+// Agrupa por el tipo que entrega la API, en el mismo orden que la nevera, y omite los grupos sin ingredientes
 export function groupShoppingItems(items: ShoppingItem[]): ShoppingGroup[] {
-  return (Object.keys(GROUPS) as Group[])
-    .map((group) => ({
-      group,
-      title: GROUPS[group],
-      items: items.filter(
-        (item) => ingredientVisual(item.name).group === group,
-      ),
-    }))
-    .filter(({ items: grouped }) => grouped.length > 0);
+  return INGREDIENT_TYPES.map((type) => ({
+    type,
+    title: INGREDIENT_TYPE_LABELS[type],
+    items: items.filter((item) => item.type === type),
+  })).filter(({ items: grouped }) => grouped.length > 0);
 }

@@ -3,8 +3,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
-import type { Ingredient } from '@/lib/catalog';
+import {
+  INGREDIENT_TYPE_LABELS,
+  INGREDIENT_TYPES,
+  type Ingredient,
+} from '@/lib/catalog';
 import type { FormProps } from './CrudPanel';
 import { FormFooter, numberError, useFormSubmit } from './form-parts';
 
@@ -24,6 +29,7 @@ const schema = z.object({
   proteinPer100g: macro,
   carbsPer100g: macro,
   fatPer100g: macro,
+  type: z.enum(INGREDIENT_TYPES),
   gramsPerUnit: z
     .number({ error: numberError })
     .positive('Debe ser mayor que 0')
@@ -55,6 +61,8 @@ export function IngredientForm({
       carbsPer100g: item?.carbsPer100g,
       fatPer100g: item?.fatPer100g,
       gramsPerUnit: item?.gramsPerUnit ?? null,
+      // Igual que la API, un ingrediente nuevo va a la despensa
+      type: item?.type ?? 'PANTRY',
     },
   });
   const { serverError, submit } = useFormSubmit(
@@ -76,6 +84,15 @@ export function IngredientForm({
         label="Nombre"
         error={errors.name?.message}
         {...register('name')}
+      />
+      <SelectField
+        label="Tipo"
+        options={INGREDIENT_TYPES.map((type) => ({
+          value: type,
+          label: INGREDIENT_TYPE_LABELS[type],
+        }))}
+        error={errors.type?.message}
+        {...register('type')}
       />
       <TextField
         label="Calorías por 100 g (kcal)"

@@ -39,14 +39,14 @@ export function ShoppingList() {
           <Notice message="¡Listo! Ya compraste todo." />
         )}
 
-        {groupShoppingItems(pending).map(({ group, title, items: grouped }) => (
+        {groupShoppingItems(pending).map(({ type, title, items: grouped }) => (
           <section
-            key={group}
-            aria-labelledby={`shopping-${group}`}
+            key={type}
+            aria-labelledby={`shopping-${type}`}
             className="flex flex-col gap-2"
           >
             <h3
-              id={`shopping-${group}`}
+              id={`shopping-${type}`}
               className="text-sm font-semibold tracking-wide text-muted uppercase"
             >
               {title}

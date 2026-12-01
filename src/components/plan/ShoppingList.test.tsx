@@ -60,6 +60,7 @@ describe('ShoppingList', () => {
           quantity: 1,
           unit: 'g',
           label: 'Sal',
+          type: 'PANTRY',
           bought: false,
         },
       ]),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ingredientVisual, normalize } from './ingredient-visuals';
+import { ingredientEmoji, normalize } from './ingredient-visuals';
 
 // Los ingredientes que carga el seed de la API
 const SEED = [
@@ -84,38 +84,33 @@ const SEED = [
 
 describe('ingredientVisual', () => {
   it('todo ingrediente del seed tiene su propio ícono', () => {
-    const fallback = ingredientVisual('algo desconocido').emoji;
+    const fallback = ingredientEmoji('algo desconocido');
 
-    const without = SEED.filter(
-      (name) => ingredientVisual(name).emoji === fallback,
-    );
+    const without = SEED.filter((name) => ingredientEmoji(name) === fallback);
 
     expect(without).toEqual([]);
   });
 
   it.each([
-    ['Pechuga de pollo', '🍗', 'proteinas'],
-    ['Brócoli', '🥦', 'frescos'],
-    ['Leche', '🥛', 'nevera'],
-    ['Arroz blanco', '🍚', 'despensa'],
-  ])('%s se ve como %s en %s', (name, emoji, group) => {
-    expect(ingredientVisual(name)).toEqual({ emoji, group });
+    ['Pechuga de pollo', '🍗'],
+    ['Brócoli', '🥦'],
+    ['Leche', '🥛'],
+    ['Arroz blanco', '🍚'],
+  ])('%s se ve como %s', (name, emoji) => {
+    expect(ingredientEmoji(name)).toBe(emoji);
   });
 
   it('distingue nombres que se parecen', () => {
-    expect(ingredientVisual('Papaya').emoji).toBe('🍈');
-    expect(ingredientVisual('Papa criolla').emoji).toBe('🥔');
-    expect(ingredientVisual('Fresa').emoji).toBe('🍓');
-    expect(ingredientVisual('Lechuga').emoji).toBe('🥬');
-    expect(ingredientVisual('Mantequilla').group).toBe('nevera');
-    expect(ingredientVisual('Mantequilla de maní').group).toBe('despensa');
+    expect(ingredientEmoji('Papaya')).toBe('🍈');
+    expect(ingredientEmoji('Papa criolla')).toBe('🥔');
+    expect(ingredientEmoji('Fresa')).toBe('🍓');
+    expect(ingredientEmoji('Lechuga')).toBe('🥬');
+    expect(ingredientEmoji('Mantequilla')).toBe('🧈');
+    expect(ingredientEmoji('Mantequilla de maní')).toBe('🥜');
   });
 
   it('usa un ícono genérico para lo desconocido', () => {
-    expect(ingredientVisual('Algo raro')).toEqual({
-      emoji: '🍽️',
-      group: 'despensa',
-    });
+    expect(ingredientEmoji('Algo raro')).toBe('🍽️');
   });
 });
 

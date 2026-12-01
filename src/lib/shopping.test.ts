@@ -25,6 +25,14 @@ describe('utilidades de la lista de compras', () => {
     expect(groups[1].items.map(({ name }) => name)).toEqual(['Arroz']);
   });
 
+  it('usa el tipo de la API y no el nombre del ingrediente', () => {
+    const [rice] = shoppingItems;
+
+    const groups = groupShoppingItems([{ ...rice, type: 'DAIRY' }]);
+
+    expect(groups.map(({ title }) => title)).toEqual(['Lácteos y huevos']);
+  });
+
   it('omite los grupos sin ingredientes', () => {
     expect(groupShoppingItems([])).toEqual([]);
   });

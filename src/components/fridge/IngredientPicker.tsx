@@ -2,22 +2,22 @@
 
 import { Check, Search } from 'lucide-react';
 import { useState } from 'react';
-import type { Ingredient } from '@/lib/catalog';
 import {
-  GROUPS,
-  ingredientVisual,
-  normalize,
-  type Group,
-} from '@/lib/ingredient-visuals';
+  INGREDIENT_TYPE_LABELS,
+  INGREDIENT_TYPES,
+  type Ingredient,
+  type IngredientType,
+} from '@/lib/catalog';
+import { ingredientEmoji, normalize } from '@/lib/ingredient-visuals';
 
-type Filter = 'todos' | 'mi-nevera' | Group;
+type Filter = 'todos' | 'mi-nevera' | IngredientType;
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'todos', label: 'Todos' },
   { value: 'mi-nevera', label: 'Mi nevera' },
-  ...(Object.keys(GROUPS) as Group[]).map((group) => ({
-    value: group,
-    label: GROUPS[group],
+  ...INGREDIENT_TYPES.map((type) => ({
+    value: type,
+    label: INGREDIENT_TYPE_LABELS[type],
   })),
 ];
 
@@ -43,7 +43,7 @@ export function IngredientPicker({
     if (!normalize(ingredient.name).includes(query)) return false;
     if (filter === 'todos') return true;
     if (filter === 'mi-nevera') return selectedIds.has(ingredient.id);
-    return ingredientVisual(ingredient.name).group === filter;
+    return ingredient.type === filter;
   });
 
   return (
@@ -115,7 +115,7 @@ export function IngredientPicker({
                     </span>
                   )}
                   <span aria-hidden className="text-4xl leading-none">
-                    {ingredientVisual(ingredient.name).emoji}
+                    {ingredientEmoji(ingredient.name)}
                   </span>
                   <span className="text-sm font-semibold break-words">
                     {ingredient.name}

@@ -1,4 +1,4 @@
-import type { Macros, Unit } from './catalog';
+import type { IngredientType, Macros, Unit } from './catalog';
 
 // Formas del plan semanal tal como las entrega la API
 
@@ -29,6 +29,7 @@ export type ShoppingItem = {
   quantity: number;
   unit: Unit;
   label: string;
+  type: IngredientType;
   bought: boolean;
 };
 

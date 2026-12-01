@@ -268,6 +268,8 @@ describe('catálogo: ingredientes', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nuevo ingrediente' }));
     await user.type(screen.getByLabelText('Nombre'), 'Quinua');
+    expect(screen.getByLabelText('Tipo')).toHaveValue('PANTRY');
+    await user.selectOptions(screen.getByLabelText('Tipo'), 'Frescos');
     await user.type(screen.getByLabelText('Calorías por 100 g (kcal)'), '368');
     await user.type(screen.getByLabelText('Proteína por 100 g (g)'), '14.1');
     await user.type(
@@ -285,6 +287,7 @@ describe('catálogo: ingredientes', () => {
       carbsPer100g: 64.2,
       fatPer100g: 6.1,
       gramsPerUnit: null,
+      type: 'FRESH',
     });
   });
 
@@ -327,6 +330,8 @@ describe('catálogo: ingredientes', () => {
     expect(
       screen.getByLabelText('Peso de una unidad (g), opcional'),
     ).toHaveValue(180);
+    expect(screen.getByLabelText('Tipo')).toHaveValue('PANTRY');
+    await user.selectOptions(screen.getByLabelText('Tipo'), 'Lácteos y huevos');
     await user.clear(screen.getByLabelText('Calorías por 100 g (kcal)'));
     await user.type(screen.getByLabelText('Calorías por 100 g (kcal)'), '131');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
@@ -337,6 +342,7 @@ describe('catálogo: ingredientes', () => {
     expect(body(fetchMock, 'PATCH')).toMatchObject({
       caloriesPer100g: 131,
       gramsPerUnit: 180,
+      type: 'DAIRY',
     });
   });
 });

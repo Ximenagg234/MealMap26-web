@@ -26,6 +26,7 @@ export const chicken: Ingredient = {
   carbsPer100g: 0,
   fatPer100g: 3.6,
   gramsPerUnit: null,
+  type: 'PROTEIN',
 };
 
 export const rice: Ingredient = {
@@ -34,6 +35,7 @@ export const rice: Ingredient = {
   name: 'Arroz blanco',
   caloriesPer100g: 130,
   gramsPerUnit: 180,
+  type: 'PANTRY',
 };
 
 export function makeRecipe(
@@ -143,6 +145,7 @@ export const shoppingItems: ShoppingItem[] = [
     quantity: 500,
     unit: 'g',
     label: '500 g de arroz',
+    type: 'PANTRY',
     bought: false,
   },
   {
@@ -151,6 +154,7 @@ export const shoppingItems: ShoppingItem[] = [
     quantity: 1054,
     unit: 'g',
     label: '1,06 kg de pechuga de pollo',
+    type: 'PROTEIN',
     bought: false,
   },
 ];
