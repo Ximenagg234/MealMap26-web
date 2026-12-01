@@ -61,12 +61,18 @@ export default function MealPlanPage() {
       <DataState
         status={status}
         error={error}
-        isEmpty={status !== 'ready'}
-        emptyTitle="Sin plan"
-        emptyDescription="Todavía no hay un plan para esta semana."
+        isEmpty={plan === null}
+        emptyContent={
+          <NoPlan
+            goals={macros.goals}
+            goalsMissing={goalsMissing}
+            loading={busy}
+            onGenerate={() => void run()}
+          />
+        }
         onRetry={() => void load()}
       >
-        {plan ? (
+        {plan && (
           <>
             <TabBar
               label="Secciones del plan"
@@ -86,13 +92,6 @@ export default function MealPlanPage() {
               )}
             </div>
           </>
-        ) : (
-          <NoPlan
-            goals={macros.goals}
-            goalsMissing={goalsMissing}
-            loading={busy}
-            onGenerate={() => void run()}
-          />
         )}
       </DataState>
       {confirming && (

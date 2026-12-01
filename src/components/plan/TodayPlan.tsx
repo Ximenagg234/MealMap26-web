@@ -61,14 +61,8 @@ export function TodayPlan() {
       <DataState
         status={status}
         error={error}
-        isEmpty={status !== 'ready'}
-        emptyTitle="Sin plan"
-        emptyDescription="Todavía no hay un plan para esta semana."
-        onRetry={() => void load()}
-      >
-        {plan ? (
-          <TodaySummary day={plan.days[todayDayOfWeek() - 1]} goals={goals} />
-        ) : (
+        isEmpty={plan === null}
+        emptyContent={
           <EmptyState
             icon={CalendarDays}
             title="Aún no tienes un plan"
@@ -85,6 +79,11 @@ export function TodayPlan() {
               {goalsMissing ? 'Configurar mis metas' : 'Generar mi plan'}
             </Link>
           </EmptyState>
+        }
+        onRetry={() => void load()}
+      >
+        {plan && (
+          <TodaySummary day={plan.days[todayDayOfWeek() - 1]} goals={goals} />
         )}
       </DataState>
     </section>

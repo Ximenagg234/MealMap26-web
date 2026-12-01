@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { DataState } from '@/components/ui/DataState';
+import { EMPTY_GOALS } from '@/lib/macros';
 import { useMacrosStore } from '@/stores/macros-store';
 import { MacroGoalsForm } from './MacroGoalsForm';
 
@@ -26,10 +27,11 @@ export function MacroGoalsCard() {
         </p>
       </header>
 
+      {/* El formulario toma las metas guardadas al montarse: hasta que llegan, el store sigue con el valor vacío */}
       <DataState
         status={status}
         error={error}
-        isEmpty={status !== 'ready'}
+        isEmpty={goals === EMPTY_GOALS}
         emptyTitle="Sin metas"
         emptyDescription="Todavía no hay metas guardadas."
         onRetry={() => void load()}
