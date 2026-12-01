@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { EMPTY_GOALS } from '@/lib/macros';
 import { jsonResponse, mockFetch, signIn } from '@/test/helpers';
 import { macroGoals } from '@/test/fixtures';
-import { useMacrosStore } from './macros-store';
+import { selectGoalsMissing, useMacrosStore } from './macros-store';
 
 describe('store de metas de macros', () => {
   beforeEach(() => signIn('USER'));
@@ -76,5 +76,28 @@ describe('store de metas de macros', () => {
     ).rejects.toThrow('Valor fuera de rango');
 
     expect(useMacrosStore.getState().goals).toEqual(macroGoals);
+  });
+});
+
+describe('selectGoalsMissing', () => {
+  const state = (
+    partial: Partial<ReturnType<typeof useMacrosStore.getState>>,
+  ) => ({ ...useMacrosStore.getInitialState(), ...partial });
+
+  it.each([
+    ['sin cargar todavía', { status: 'idle' as const }],
+    ['cargando', { status: 'loading' as const }],
+    ['si la carga falló', { status: 'error' as const }],
+    ['con las cuatro metas', { status: 'ready' as const, goals: macroGoals }],
+  ])('no avisa %s', (_case, partial) => {
+    expect(selectGoalsMissing(state(partial))).toBe(false);
+  });
+
+  it('avisa cuando ya cargó y falta alguna meta', () => {
+    expect(
+      selectGoalsMissing(
+        state({ status: 'ready', goals: { ...macroGoals, dailyFat: null } }),
+      ),
+    ).toBe(true);
   });
 });

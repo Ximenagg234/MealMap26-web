@@ -43,8 +43,12 @@ describe('páginas públicas', () => {
 });
 
 describe('área privada', () => {
-  it('muestra el menú del rol y marca la sección actual', () => {
+  it('muestra el menú del rol y marca la sección actual', async () => {
     pathname = '/inicio';
+    routeFetch({
+      'GET /meal-plan': jsonResponse({ message: 'Sin plan' }, 404),
+      'GET /users/me/macros': jsonResponse(macroGoals),
+    });
     signIn('USER');
 
     render(
@@ -52,6 +56,7 @@ describe('área privada', () => {
         <HomePage />
       </PrivateLayout>,
     );
+    await screen.findByText('Aún no tienes un plan');
 
     expect(screen.getAllByRole('link', { current: 'page' })).toHaveLength(2);
     expect(screen.queryByRole('link', { name: /Usuarios/ })).toBeNull();

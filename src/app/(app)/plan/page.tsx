@@ -10,9 +10,8 @@ import { DataState } from '@/components/ui/DataState';
 import { Notice } from '@/components/ui/Notice';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { TabBar, tabId } from '@/components/ui/TabBar';
-import { hasAllGoals } from '@/lib/macros';
 import { errorMessage } from '@/stores/create-resource-store';
-import { useMacrosStore } from '@/stores/macros-store';
+import { selectGoalsMissing, useMacrosStore } from '@/stores/macros-store';
 import { useMealPlanStore } from '@/stores/meal-plan-store';
 
 const TABS = ['Mi plan', 'Lista de compras'] as const;
@@ -34,8 +33,7 @@ export default function MealPlanPage() {
     void loadGoals();
   }, [load, loadGoals]);
 
-  // Solo se avisa cuando las metas ya llegaron: si no se pudieron leer, la API decide
-  const goalsMissing = macros.status === 'ready' && !hasAllGoals(macros.goals);
+  const goalsMissing = useMacrosStore(selectGoalsMissing);
 
   const run = async () => {
     setBusy(true);

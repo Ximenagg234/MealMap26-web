@@ -2,6 +2,7 @@
 
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { TodayPlan } from '@/components/plan/TodayPlan';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { navItemsFor } from '@/lib/navigation';
 import { useAuthStore } from '@/stores/auth-store';
@@ -17,6 +18,7 @@ export default function HomePage() {
   return (
     <>
       <PageHeader title="Hola" description="¿Qué quieres hacer hoy?" />
+      {user.role === 'USER' && <TodayPlan />}
       <ul className="grid gap-3 sm:grid-cols-2">
         {shortcuts.map(({ href, label, description, icon: Icon }) => (
           <li key={href}>

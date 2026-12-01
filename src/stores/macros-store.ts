@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { EMPTY_GOALS, type MacroGoals } from '@/lib/macros';
+import { EMPTY_GOALS, hasAllGoals, type MacroGoals } from '@/lib/macros';
 import { authRequest } from './auth-store';
 import { errorMessage, type Status } from './create-resource-store';
 
@@ -37,3 +37,7 @@ export const useMacrosStore = create<MacrosState>()((set) => ({
     set({ goals: saved, status: 'ready' });
   },
 }));
+
+// Solo se avisa cuando las metas ya llegaron: si no se pudieron leer, decide la API
+export const selectGoalsMissing = (state: MacrosState): boolean =>
+  state.status === 'ready' && !hasAllGoals(state.goals);
