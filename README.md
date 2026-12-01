@@ -59,11 +59,11 @@ Esta parte necesita la API con el endpoint `GET /users/me/macros` (el repositori
 
 | Pantalla | Cómo probarla |
 |---|---|
-| `/perfil` → Metas diarias (todos) | Escribe calorías, proteína, carbohidratos y grasas y guarda. Los límites son los de la API (calorías de 500 a 10000, proteína hasta 1000, carbohidratos hasta 1500, grasas hasta 500) y deben ser enteros; un valor inválido muestra su error sin enviar nada. Al recargar la página, los campos vuelven llenos desde la API. |
+| `/perfil` → Metas diarias (todos) | Escribe calorías, proteína, carbohidratos y grasas y guarda. Los límites son los de la API (calorías de 500 a 10000, proteína hasta 1000, carbohidratos hasta 1500, grasas hasta 500) y deben ser enteros; un valor inválido muestra su error sin enviar nada. Al recargar la página, los campos vuelven llenos desde la API. Debajo de los campos se muestra en vivo cuántas calorías suman los macros (4 por gramo de proteína y de carbohidratos, 9 por gramo de grasa) y cómo se reparten, y avisa si se alejan de tus calorías. |
 | `/plan` (`USER`) | Sin metas, la pantalla envía a `/perfil`. Con las cuatro metas, **Generar plan** arma 7 días con desayuno, almuerzo, cena y snack. Elige un día en el selector (abreviatura, número y un anillo con el avance de calorías de ese día; hoy lleva un punto), abre una receta desde su fila y revisa el resumen del día: calorías en grande con su anillo y una tarjeta con anillo por macro (proteína, carbohidratos y grasas) frente a tus metas. **Volver a generar** pide confirmación porque reemplaza el plan de la semana. |
-| `/plan` → Lista de compras (`USER`) | Con plan, la segunda pestaña muestra los ingredientes de la semana con las cantidades que calcula la API (por ejemplo, "1,06 kg de pechuga de pollo"). Se vuelve a pedir cada vez que se abre, así que refleja el plan vigente. |
+| `/plan` → Lista de compras (`USER`) | Con plan, la segunda pestaña muestra los ingredientes de la semana agrupados por tipo, con su ícono y la cantidad que calcula la API resaltada. Marca con la casilla lo que ya compraste: pasa a la sección plegable "Comprados", y el navegador lo recuerda por cuenta y por semana. La lista se vuelve a pedir cada vez que se abre, así que refleja el plan vigente. |
 | `/inicio` (`USER`) | Muestra primero el avance de hoy (calorías y macros con anillos) y después las comidas de hoy en filas compactas, con un acceso al plan completo. Sin plan ofrece generarlo (o configurar las metas si faltan). El administrador solo ve los accesos a sus secciones. |
-| `/admin/usuarios` (`ADMIN`) | Lista las cuentas con su rol, si tienen verificación en dos pasos y su fecha de registro. Busca por correo, pagina de a seis y cambia el rol con **Hacer administrador** o **Quitar administrador** (con confirmación). Tu propia cuenta no se puede cambiar. El cambio se aplica cuando esa persona vuelve a iniciar sesión, porque el rol viaja en el token. |
+| `/admin/usuarios` (`ADMIN`) | Lista las cuentas con su inicial, el rol como etiqueta, un ícono de 2FA y su fecha de registro; la tuya lleva el chip "Tú", y arriba un contador ("Mostrando 3 de 58 cuentas"). Busca por correo, pagina de a seis y cambia el rol con **Hacer administrador** o **Quitar administrador** (con confirmación). Tu propia cuenta no se puede cambiar. El cambio se aplica cuando esa persona vuelve a iniciar sesión, porque el rol viaja en el token. |
 
 Para probar la asignación de roles: crea una cuenta, entra como administrador, conviértela en administrador, cierra sesión y entra con la cuenta nueva; el menú ya muestra Catálogo y Usuarios.
 
@@ -72,6 +72,7 @@ Para probar la asignación de roles: crea una cuenta, entra como administrador, 
 - `src/stores/macros-store.ts`: las metas del usuario (`load` y `save`). `selectGoalsMissing` indica si ya cargaron y falta alguna, para que `/plan` y `/inicio` manden a configurarlas.
 - `src/stores/meal-plan-store.ts`: el plan de la semana. Un 404 de la API significa "todavía no hay plan" y se guarda como estado listo sin plan, no como error. `generate` reemplaza el plan.
 - `src/stores/shopping-list-store.ts`: la lista de compras, con la misma regla para el 404.
+- `src/stores/bought-store.ts`: lo que se marca como comprado en la lista, guardado en el navegador por cuenta y semana porque la API no lo conoce.
 - `src/stores/users-store.ts`: las cuentas y el cambio de rol, que reemplaza solo la cuenta modificada con la respuesta de la API.
 - Todos olvidan sus datos al volver a cargar, para no mostrar los de otra cuenta mientras llegan los nuevos, y piden con `authRequest`.
 
