@@ -53,6 +53,28 @@ Para entrar como administrador usa las credenciales del seed de la API (`ADMIN_E
 - La API devuelve los listados completos, así que la paginación se hace en el cliente con `usePagination` (`src/lib/pagination.ts`, 6 por página).
 - Cada lista usa `DataState` para mostrar los estados de carga, error con reintento, vacío y con datos.
 
+## Plan, metas y usuarios
+
+Esta parte necesita la API con el endpoint `GET /users/me/macros` (el repositorio [MealMap26](https://github.com/mealmap26/MealMap26) lo agregó para poder precargar las metas).
+
+| Pantalla | Cómo probarla |
+|---|---|
+| `/perfil` → Metas diarias (todos) | Escribe calorías, proteína, carbohidratos y grasas y guarda. Los límites son los de la API (calorías de 500 a 10000, proteína hasta 1000, carbohidratos hasta 1500, grasas hasta 500) y deben ser enteros; un valor inválido muestra su error sin enviar nada. Al recargar la página, los campos vuelven llenos desde la API. |
+| `/plan` (`USER`) | Sin metas, la pantalla envía a `/perfil`. Con las cuatro metas, **Generar plan** arma 7 días con desayuno, almuerzo, cena y snack. Elige un día en el selector (de lunes a domingo; hoy trae un anillo), abre una receta desde su tarjeta y compara los totales del día con tus metas en las barras de avance. **Volver a generar** pide confirmación porque reemplaza el plan de la semana. |
+| `/plan` → Lista de compras (`USER`) | Con plan, la segunda pestaña muestra los ingredientes de la semana con las cantidades que calcula la API (por ejemplo, "1,06 kg de pechuga de pollo"). Se vuelve a pedir cada vez que se abre, así que refleja el plan vigente. |
+| `/inicio` (`USER`) | Muestra las comidas de hoy y el avance frente a tus metas, con un acceso al plan completo. Sin plan ofrece generarlo (o configurar las metas si faltan). El administrador solo ve los accesos a sus secciones. |
+| `/admin/usuarios` (`ADMIN`) | Lista las cuentas con su rol, si tienen verificación en dos pasos y su fecha de registro. Busca por correo, pagina de a seis y cambia el rol con **Hacer administrador** o **Quitar administrador** (con confirmación). Tu propia cuenta no se puede cambiar. El cambio se aplica cuando esa persona vuelve a iniciar sesión, porque el rol viaja en el token. |
+
+Para probar la asignación de roles: crea una cuenta, entra como administrador, conviértela en administrador, cierra sesión y entra con la cuenta nueva; el menú ya muestra Catálogo y Usuarios.
+
+### Estado de plan, metas y usuarios
+
+- `src/stores/macros-store.ts`: las metas del usuario (`load` y `save`). `selectGoalsMissing` indica si ya cargaron y falta alguna, para que `/plan` y `/inicio` manden a configurarlas.
+- `src/stores/meal-plan-store.ts`: el plan de la semana. Un 404 de la API significa "todavía no hay plan" y se guarda como estado listo sin plan, no como error. `generate` reemplaza el plan.
+- `src/stores/shopping-list-store.ts`: la lista de compras, con la misma regla para el 404.
+- `src/stores/users-store.ts`: las cuentas y el cambio de rol, que reemplaza solo la cuenta modificada con la respuesta de la API.
+- Todos olvidan sus datos al volver a cargar, para no mostrar los de otra cuenta mientras llegan los nuevos, y piden con `authRequest`.
+
 ## Pruebas
 
 | Comando | Qué hace | Requiere |

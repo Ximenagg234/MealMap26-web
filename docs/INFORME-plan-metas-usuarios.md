@@ -1,0 +1,51 @@
+# Informe: plan semanal, metas y administración de usuarios
+
+Sección del informe del taller de Next.js. Cubre las pantallas del plan semanal, la lista de compras, las metas de macros, el resumen del inicio y la administración de usuarios, y cómo usan la autenticación, la autorización y el estado.
+
+## Funcionalidades
+
+**Metas de macros (`/perfil`, todos los roles).** Un formulario con las cuatro metas diarias: calorías, proteína, carbohidratos y grasas. Valida en el cliente con los mismos límites que la API (calorías de 500 a 10000, proteína hasta 1000, carbohidratos hasta 1500 y grasas hasta 500, todos enteros) y muestra el error de cada campo sin enviar nada. Al guardar confirma con un aviso en pantalla, y si la API rechaza el valor muestra su mensaje sin perder lo escrito. Los campos se llenan con las metas guardadas, que se leen con `GET /users/me/macros`, un endpoint que se agregó al backend para esto.
+
+**Plan semanal (`/plan`, rol `USER`).** Si el usuario aún no tiene plan, la pantalla lo invita a generarlo. Si faltan las metas, en lugar del botón ofrece un enlace a `/perfil`, porque la API no arma el plan sin las cuatro. Con plan, muestra un selector de días de lunes a domingo (el de hoy lleva un anillo y es el que aparece elegido al entrar), las cuatro comidas del día con su tiempo y sus macros, cada una con enlace al detalle de la receta, y los totales del día frente a las metas con una barra de avance por macro. **Volver a generar** pide confirmación en un cuadro propio, sin `window.confirm`, porque reemplaza el plan de la semana.
+
+**Lista de compras (`/plan`, segunda pestaña).** Muestra los ingredientes de la semana con el texto que calcula la API ("1,06 kg de pechuga de pollo"). Se vuelve a pedir cada vez que se abre la pestaña, de modo que siempre corresponde al plan vigente.
+
+**Inicio (`/inicio`).** Para el usuario, las comidas de hoy y el avance frente a sus metas, con un acceso al plan completo; si no hay plan, ofrece generarlo o configurar las metas. El administrador sigue viendo solo los accesos a sus secciones.
+
+**Usuarios (`/admin/usuarios`, rol `ADMIN`).** Lista las cuentas con su correo, rol, estado de la verificación en dos pasos y fecha de registro. Se busca por correo y se pagina de a seis. Cada cuenta ofrece **Hacer administrador** o **Quitar administrador**, con confirmación; la propia cuenta aparece deshabilitada con la explicación. Al terminar, un aviso recuerda que la persona verá el cambio cuando vuelva a iniciar sesión. Los errores de la API (por ejemplo, un usuario que ya no existe) se muestran en pantalla.
+
+Todas las listas tienen estado de carga, error con botón para reintentar, vacío y con datos (`DataState`).
+
+## Autenticación
+
+Las pantallas están dentro del grupo `(app)`, cuyo layout usa `RequireSession`: sin sesión redirige al inicio de sesión. Todas las peticiones salen por `authRequest`, que agrega `Authorization: Bearer <token>` y, si la API responde 401, borra la sesión para que la guarda redirija. Ninguna pantalla maneja el token directamente.
+
+## Autorización
+
+`src/lib/navigation.ts` sigue siendo la fuente única de qué rol entra a cada sección: `/plan` para `USER` y `/admin/usuarios` para `ADMIN`, y el menú se arma con esa lista. `/inicio` muestra el resumen del día solo si el rol es `USER`; el administrador no lo pide. Esto solo oculta la interfaz: la API vuelve a validar el rol en cada petición, así que un usuario que fuerce una llamada recibe un 403.
+
+La **asignación de roles** es el mecanismo de administración que pide el taller: solo `ADMIN` llega a `/admin/usuarios` y solo `ADMIN` puede llamar a `PATCH /users/:id/role`. El rol viaja dentro del token, así que el cambio aplica en el siguiente inicio de sesión de la persona; la pantalla lo avisa. La API impide que el administrador cambie su propio rol (para que el sistema no se quede sin administradores) y la interfaz lo refleja deshabilitando esa acción.
+
+## Gestión del estado
+
+Se usa Zustand, con la misma forma que el resto del proyecto (`status`, `error` y acciones).
+
+- `useMacrosStore`: las metas del usuario. `selectGoalsMissing` es un selector que indica si ya cargaron y falta alguna; lo usan `/plan` y `/inicio` para enviar a configurarlas.
+- `useMealPlanStore`: el plan de la semana. El 404 que responde la API cuando todavía no hay plan se guarda como "listo y sin plan", no como error; así la pantalla distingue "no hay plan" de "falló la petición".
+- `useShoppingListStore`: la lista de compras, con la misma regla para el 404.
+- `useUsersStore`: las cuentas. Al cambiar un rol reemplaza solo esa cuenta con la respuesta de la API.
+- Cada store olvida sus datos al volver a cargar, para no mostrar los de otra cuenta mientras llegan los nuevos. Las acciones que modifican (`save`, `generate`, `changeRole`) lanzan el error para que la pantalla lo muestre sin perder lo escrito.
+- La sesión sigue en `useAuthStore`; la pestaña elegida, la búsqueda y la página son estado local de cada pantalla.
+
+## Pruebas
+
+- **Unitarias (Vitest y Testing Library):** utilidades del plan, validación de las metas, los cuatro stores, los componentes del plan (selector de días, comidas, totales, resumen de hoy, lista de compras, fila de usuario, pestañas) y las pantallas completas con la API simulada, incluidos el 404 sin plan, los errores de la API y el reintento. El proyecto exige 100 % de cobertura.
+- **E2E (Playwright, escritorio y móvil, API real):** sin metas, el inicio y el plan envían a configurarlas; guardar las metas (con su error de validación y su recarga desde la API), generar el plan, recorrer los días, abrir la lista de compras y volver a generar con confirmación; y, como administrador, cambiar el rol de un usuario y comprobar que al volver a entrar ve el menú del nuevo rol, y que no puede cambiar el propio.
+
+## Decisiones
+
+- **Un endpoint nuevo en la API.** La API permitía guardar las metas pero no consultarlas. Se agregó `GET /users/me/macros` (con pruebas, Postman y README) en lugar de guardar la última respuesta en el navegador, que habría dejado el formulario desactualizado si las metas cambiaban desde otro dispositivo.
+- **Las metas incompletas se detectan antes de llamar a la API.** El mensaje de error de la API al generar sin metas menciona un endpoint, poco útil para quien usa la aplicación; por eso la pantalla muestra su propio texto con un enlace a `/perfil`. Si las metas no se pudieron leer, se deja que decida la API.
+- **Un componente de pestañas compartido.** `TabBar` reemplaza el marcado que el catálogo tenía en línea y lo usa también el plan; el catálogo conserva exactamente el mismo comportamiento.
+- **Paginación y búsqueda en el cliente** en la lista de usuarios, igual que en el catálogo, porque la API devuelve el listado completo.
+- **Alternar el rol en vez de elegirlo.** Con solo dos roles, la acción es pasar al otro; si algún día hay más, esa decisión se cambia en un solo lugar (`otherRole`).
