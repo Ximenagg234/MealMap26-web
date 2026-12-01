@@ -2,13 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
-import { jsonResponse, mockFetch, signIn } from '@/test/helpers';
+import { macroGoals } from '@/test/fixtures';
+import { jsonResponse, routeFetch, signIn } from '@/test/helpers';
 import { useAuthStore } from '@/stores/auth-store';
 import HomePage from './(app)/inicio/page';
 import PrivateLayout from './(app)/layout';
 import ProfilePage from './(app)/perfil/page';
 import UsersAdminPage from './(app)/admin/usuarios/page';
-import MealPlanPage from './(app)/plan/page';
 import LoginPage from './login/page';
 import WelcomePage from './page';
 import RegisterPage from './registro/page';
@@ -43,8 +43,12 @@ describe('páginas públicas', () => {
 });
 
 describe('área privada', () => {
-  it('muestra el menú del rol y marca la sección actual', () => {
+  it('muestra el menú del rol y marca la sección actual', async () => {
     pathname = '/inicio';
+    routeFetch({
+      'GET /meal-plan': jsonResponse({ message: 'Sin plan' }, 404),
+      'GET /users/me/macros': jsonResponse(macroGoals),
+    });
     signIn('USER');
 
     render(
@@ -52,6 +56,7 @@ describe('área privada', () => {
         <HomePage />
       </PrivateLayout>,
     );
+    await screen.findByText('Aún no tienes un plan');
 
     expect(screen.getAllByRole('link', { current: 'page' })).toHaveLength(2);
     expect(screen.queryByRole('link', { name: /Usuarios/ })).toBeNull();
@@ -73,6 +78,7 @@ describe('área privada', () => {
         <AppShell>x</AppShell>
         <HomePage />
         <ProfilePage />
+        <UsersAdminPage />
       </>,
     );
 
@@ -80,24 +86,19 @@ describe('área privada', () => {
   });
 
   it('el perfil muestra el rol y permite cerrar sesión', async () => {
-    mockFetch(jsonResponse(null, 204));
+    routeFetch({
+      'GET /users/me/macros': jsonResponse(macroGoals),
+      'POST /auth/logout': jsonResponse(null, 204),
+    });
     signIn('ADMIN');
     render(<ProfilePage />);
     expect(screen.getByText('Administrador')).toBeVisible();
+    expect(await screen.findByLabelText('Calorías (kcal)')).toHaveValue('2000');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Cerrar sesión' }),
     );
 
     expect(useAuthStore.getState().user).toBeNull();
-  });
-
-  it.each([
-    ['Plan semanal', MealPlanPage],
-    ['Usuarios', UsersAdminPage],
-  ])('la sección %s tiene su título', (title, Page) => {
-    render(<Page />);
-
-    expect(screen.getByRole('heading', { name: title })).toBeVisible();
   });
 });

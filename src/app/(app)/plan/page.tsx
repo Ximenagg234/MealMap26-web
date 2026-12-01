@@ -1,8 +1,100 @@
-import type { Metadata } from 'next';
-import { SectionPlaceholder } from '@/components/layout/SectionPlaceholder';
+'use client';
 
-export const metadata: Metadata = { title: 'Plan semanal | MealMap' };
+import { useState } from 'react';
+import { NoPlan } from '@/components/plan/NoPlan';
+import { ShoppingList } from '@/components/plan/ShoppingList';
+import { WeekPlan } from '@/components/plan/WeekPlan';
+import { Alert } from '@/components/ui/Alert';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { DataState } from '@/components/ui/DataState';
+import { Notice } from '@/components/ui/Notice';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { TabBar, tabId } from '@/components/ui/TabBar';
+import { errorMessage } from '@/stores/create-resource-store';
+import { useCurrentPlan } from '@/stores/use-current-plan';
+
+const TABS = ['Mi plan', 'Lista de compras'] as const;
+type Tab = (typeof TABS)[number];
 
 export default function MealPlanPage() {
-  return <SectionPlaceholder title="Plan semanal" />;
+  const { plan, status, error, goals, goalsMissing, reload, generate } =
+    useCurrentPlan();
+
+  const [tab, setTab] = useState<Tab>('Mi plan');
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const run = async () => {
+    setBusy(true);
+    setMessage(null);
+    setActionError(null);
+    try {
+      await generate();
+      setMessage('Tu plan de la semana está listo.');
+    } catch (cause) {
+      setActionError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+      setConfirming(false);
+    }
+  };
+
+  return (
+    <>
+      <PageHeader
+        title="Plan semanal"
+        description="Cuatro comidas por día, armadas para tus metas."
+      />
+      {actionError && <Alert message={actionError} />}
+      {message && <Notice message={message} />}
+      <DataState
+        status={status}
+        error={error}
+        isEmpty={plan === null}
+        emptyContent={
+          <NoPlan
+            goals={goals}
+            goalsMissing={goalsMissing}
+            loading={busy}
+            onGenerate={() => void run()}
+          />
+        }
+        onRetry={() => void reload()}
+      >
+        {plan && (
+          <>
+            <TabBar
+              label="Secciones del plan"
+              tabs={TABS}
+              selected={tab}
+              onSelect={setTab}
+            />
+            <div role="tabpanel" id="panel" aria-labelledby={tabId(tab)}>
+              {tab === 'Mi plan' ? (
+                <WeekPlan
+                  plan={plan}
+                  goals={goals}
+                  onRegenerate={() => setConfirming(true)}
+                />
+              ) : (
+                <ShoppingList />
+              )}
+            </div>
+          </>
+        )}
+      </DataState>
+      {confirming && (
+        <ConfirmDialog
+          title="¿Reemplazar tu plan?"
+          description="Armaremos un plan nuevo para esta semana y el actual se perderá."
+          confirmLabel="Generar de nuevo"
+          loading={busy}
+          onConfirm={() => void run()}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
+    </>
+  );
 }

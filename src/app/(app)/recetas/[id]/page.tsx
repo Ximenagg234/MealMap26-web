@@ -5,22 +5,28 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
+import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Alert } from '@/components/ui/Alert';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { formatNumber, type RecipeDetail } from '@/lib/catalog';
 import { authRequest } from '@/stores/auth-store';
+import { MAX_SERVINGS, scaleQuantity } from '@/lib/recipe-scaling';
 import { errorMessage } from '@/stores/create-resource-store';
 
 export default function RecipeDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [recipe, setRecipe] = useState<RecipeDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Hasta que la persona elija, se muestran las porciones con las que está escrita la receta
+  const [chosenServings, setChosenServings] = useState<number | null>(null);
 
   useEffect(() => {
     authRequest<RecipeDetail>(`/recipes/${id}`)
       .then(setRecipe)
       .catch((cause) => setError(errorMessage(cause)));
   }, [id]);
+
+  const servings = chosenServings ?? recipe?.servingSize ?? 0;
 
   return (
     <>
@@ -64,15 +70,31 @@ export default function RecipeDetailPage() {
             <h2 id="ingredientes" className="font-semibold">
               Ingredientes
             </h2>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-muted">{`Para ${servings} ${servings === 1 ? 'porción' : 'porciones'}`}</p>
+              <ServingsStepper
+                value={servings}
+                max={Math.max(MAX_SERVINGS, recipe.servingSize)}
+                onChange={setChosenServings}
+              />
+            </div>
             <ul className="divide-y divide-border rounded-card bg-card px-4 shadow-soft">
               {recipe.ingredients.map((line) => (
                 <li
                   key={line.ingredientId}
-                  className="flex justify-between py-3"
+                  className="flex justify-between gap-3 py-3"
                 >
                   <span>{line.name}</span>
-                  <span className="text-muted">
-                    {formatNumber(line.quantity)} {line.unit}
+                  <span className="font-semibold text-focus tabular-nums">
+                    {formatNumber(
+                      scaleQuantity(
+                        line.quantity,
+                        line.unit,
+                        recipe.servingSize,
+                        servings,
+                      ),
+                    )}{' '}
+                    {line.unit}
                   </span>
                 </li>
               ))}

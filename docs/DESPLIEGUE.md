@@ -66,3 +66,14 @@ Haz un push a `main`, o vuelve a ejecutar el último flujo desde la pestaña **A
 | Error "Define API_URL" | Agrega la variable en producción (paso 2) y repite el flujo |
 | "No pudimos conectar con el servidor" | La API está caída o `API_URL` es incorrecta. Si cambias la variable, vuelve a desplegar |
 | La primera petición tarda cerca de un minuto | El plan gratuito de Render duerme la API; ábrela unos minutos antes |
+| Vercel pide iniciar sesión antes de abrir la aplicación | El proyecto tiene activada la protección de despliegues (Vercel Authentication). En el panel: *Settings → Deployment Protection*, desactívala para Producción para que cualquiera pueda abrir la aplicación |
+| Las metas no cargan y la API responde 404 en `/users/me/macros` | La API publicada es anterior a ese endpoint. Despliega primero la API (repositorio MealMap26) y después el frontend |
+
+## Orden de publicación
+
+El frontend de plan, metas y usuarios llama a `GET /users/me/macros`, que existe solo en las versiones nuevas de la API. Para no publicar una pantalla que falle:
+
+1. Publica la API (MealMap26) y comprueba que `https://TU-API/api` lista `GET /users/me/macros`.
+2. Después publica el frontend (push a `main`).
+
+La lista de compras también depende de cambios de base de datos y de endpoints de la API: la columna `type` de los ingredientes, la tabla `shopping_checks` y `PATCH /meal-plan/shopping-list/bought`. Publica y migra la API antes que este frontend; si no, la lista no traerá `type` ni `bought` y marcar lo comprado responderá 404.

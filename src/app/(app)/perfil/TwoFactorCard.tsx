@@ -83,7 +83,11 @@ export function TwoFactorCard() {
       {serverError && <Alert message={serverError} />}
 
       {step.name === 'idle' && (
-        <Button loading={starting} onClick={() => void start()}>
+        <Button
+          variant="secondary"
+          loading={starting}
+          onClick={() => void start()}
+        >
           Activar verificación
         </Button>
       )}

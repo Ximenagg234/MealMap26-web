@@ -27,19 +27,42 @@
   --soft: var(--brand-lime-100);
   --focus: var(--brand-lime-700);
   --danger: #b4232a;
+
+  /* Un color por macro, el mismo en toda la aplicación */
+  --macro-protein: var(--accent-berry-700);
+  --macro-carbs: var(--accent-amber-500);
+  --macro-fat: var(--brand-lime-700);
 }
 
+/* Tema oscuro: sigue al sistema salvo que la persona haya elegido uno (data-theme en <html>) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: var(--ink-900);
     --card: var(--ink-700);
     --text: var(--surface-50);
     --muted: var(--ink-300);
-    --border: #3b4348;
+    /* Más claro que el fondo de las tarjetas para que los campos se distingan (contraste de 3:1) */
+    --border: #5a666d;
     --soft: #26301c;
     --focus: var(--brand-lime-500);
     --danger: #ff8a8e;
+    --macro-protein: #e8789f;
+    --macro-fat: var(--brand-lime-300);
   }
+}
+
+:root[data-theme='dark'] {
+  --bg: var(--ink-900);
+  --card: var(--ink-700);
+  --text: var(--surface-50);
+  --muted: var(--ink-300);
+  /* Más claro que el fondo de las tarjetas para que los campos se distingan (contraste de 3:1) */
+  --border: #5a666d;
+  --soft: #26301c;
+  --focus: var(--brand-lime-500);
+  --danger: #ff8a8e;
+  --macro-protein: #e8789f;
+  --macro-fat: var(--brand-lime-300);
 }
 
 @theme inline {
@@ -53,6 +76,9 @@
   --color-soft: var(--soft);
   --color-focus: var(--focus);
   --color-danger: var(--danger);
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-fat: var(--macro-fat);
   --color-hero: var(--ink-900);
   --color-hero-muted: var(--ink-300);
   --color-on-hero: var(--surface-0);
@@ -75,6 +101,39 @@ body {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* Entra de abajo con un fundido: solo transform y opacity */
+@keyframes pill-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* El ✓ del botón de agregar aparece creciendo con un pequeño rebote: solo transform y opacity */
+@keyframes quick-add-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+}
+
+/* Los avisos de vacío entran con un fundido y subiendo un poco: solo transform y opacity */
+@keyframes empty-state-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@theme inline {
+  --animate-empty-state-in: empty-state-in 300ms ease-out;
+  --animate-pill-rise: pill-rise 300ms ease-out;
+  --animate-quick-add-pop: quick-add-pop 300ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

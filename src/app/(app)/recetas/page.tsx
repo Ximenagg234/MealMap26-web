@@ -1,5 +1,6 @@
 'use client';
 
+import { SearchX } from 'lucide-react';
 import { useEffect } from 'react';
 import { RecipeCard } from '@/components/recipes/RecipeCard';
 import {
@@ -41,6 +42,7 @@ export default function RecipesPage() {
         error={error}
         isEmpty={items.length === 0}
         emptyTitle="No encontramos recetas"
+        emptyIcon={SearchX}
         emptyDescription="Prueba con otros filtros."
         onRetry={() => void load()}
       >

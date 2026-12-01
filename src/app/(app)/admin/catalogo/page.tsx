@@ -6,6 +6,7 @@ import { CrudPanel } from '@/components/admin/CrudPanel';
 import { IngredientForm } from '@/components/admin/IngredientForm';
 import { RecipeForm } from '@/components/admin/RecipeForm';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { TabBar, tabId } from '@/components/ui/TabBar';
 import { formatNumber } from '@/lib/catalog';
 import {
   useCategoriesStore,
@@ -25,32 +26,14 @@ export default function CatalogAdminPage() {
         title="Catálogo"
         description="Categorías, ingredientes y recetas"
       />
-      <div
-        role="tablist"
-        aria-label="Secciones del catálogo"
-        className="flex gap-2 overflow-x-auto"
-      >
-        {TABS.map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            id={`tab-${name}`}
-            aria-selected={tab === name}
-            aria-controls="panel"
-            className={`min-h-11 rounded-full px-5 font-semibold transition duration-200 ${
-              tab === name
-                ? 'bg-primary text-on-primary'
-                : 'border border-border bg-card hover:bg-soft'
-            }`}
-            onClick={() => setTab(name)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        label="Secciones del catálogo"
+        tabs={TABS}
+        selected={tab}
+        onSelect={setTab}
+      />
 
-      <div role="tabpanel" id="panel" aria-labelledby={`tab-${tab}`}>
+      <div role="tabpanel" id="panel" aria-labelledby={tabId(tab)}>
         {tab === 'Categorías' && (
           <CrudPanel
             store={useCategoriesStore}

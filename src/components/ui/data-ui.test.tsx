@@ -179,6 +179,23 @@ describe('DataState', () => {
     expect(screen.getByRole('heading', { name: 'Nada' })).toBeVisible();
   });
 
+  it('en vez del aviso vacío puede mostrar un contenido propio', () => {
+    render(
+      <DataState
+        status="ready"
+        error={null}
+        isEmpty
+        emptyContent={<button type="button">Crear</button>}
+        onRetry={vi.fn()}
+      >
+        contenido
+      </DataState>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Crear' })).toBeVisible();
+    expect(screen.queryByText('contenido')).toBeNull();
+  });
+
   it('muestra los datos cuando hay', () => {
     render(
       <DataState {...base} status="ready">
