@@ -7,6 +7,7 @@ import { useFridgeStore } from '@/stores/fridge-store';
 import { useMacrosStore } from '@/stores/macros-store';
 import { useMealPlanStore } from '@/stores/meal-plan-store';
 import { useShoppingListStore } from '@/stores/shopping-list-store';
+import { useUsersStore } from '@/stores/users-store';
 
 afterEach(() => {
   cleanup();
@@ -16,6 +17,7 @@ afterEach(() => {
   useMacrosStore.setState(useMacrosStore.getInitialState(), true);
   useMealPlanStore.setState(useMealPlanStore.getInitialState(), true);
   useShoppingListStore.setState(useShoppingListStore.getInitialState(), true);
+  useUsersStore.setState(useUsersStore.getInitialState(), true);
   localStorage.clear();
   vi.useRealTimers();
   vi.unstubAllGlobals();

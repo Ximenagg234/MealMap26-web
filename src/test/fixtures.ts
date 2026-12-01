@@ -7,6 +7,7 @@ import type {
 } from '@/lib/catalog';
 import type { MacroGoals } from '@/lib/macros';
 import type { MealType, ShoppingItem, WeeklyPlan } from '@/lib/meal-plan';
+import type { UserAccount } from '@/lib/users';
 
 export const macroGoals: MacroGoals = {
   dailyCalories: 2000,
@@ -150,4 +151,23 @@ export const shoppingItems: ShoppingItem[] = [
     unit: 'g',
     label: '1,06 kg de pechuga de pollo',
   },
+];
+
+export const makeUser = (
+  n: number,
+  overrides: Partial<UserAccount> = {},
+): UserAccount => ({
+  id: `user-${n}`,
+  email: `persona${n}@example.com`,
+  role: 'USER',
+  twoFAEnabled: false,
+  createdAt: '2026-10-01T12:00:00.000Z',
+  ...overrides,
+});
+
+// La primera cuenta (user-1) es la de la sesión que abre signIn en las pruebas
+export const users: UserAccount[] = [
+  makeUser(1, { role: 'ADMIN', twoFAEnabled: true }),
+  makeUser(2),
+  makeUser(3),
 ];

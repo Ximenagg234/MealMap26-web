@@ -78,6 +78,7 @@ describe('área privada', () => {
         <AppShell>x</AppShell>
         <HomePage />
         <ProfilePage />
+        <UsersAdminPage />
       </>,
     );
 
@@ -100,13 +101,4 @@ describe('área privada', () => {
 
     expect(useAuthStore.getState().user).toBeNull();
   });
-
-  it.each([['Usuarios', UsersAdminPage]])(
-    'la sección %s tiene su título',
-    (title, Page) => {
-      render(<Page />);
-
-      expect(screen.getByRole('heading', { name: title })).toBeVisible();
-    },
-  );
 });
