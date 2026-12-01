@@ -34,8 +34,9 @@
   --macro-fat: var(--brand-lime-700);
 }
 
+/* Tema oscuro: sigue al sistema salvo que la persona haya elegido uno (data-theme en <html>) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --bg: var(--ink-900);
     --card: var(--ink-700);
     --text: var(--surface-50);
@@ -48,6 +49,20 @@
     --macro-protein: #e8789f;
     --macro-fat: var(--brand-lime-300);
   }
+}
+
+:root[data-theme='dark'] {
+  --bg: var(--ink-900);
+  --card: var(--ink-700);
+  --text: var(--surface-50);
+  --muted: var(--ink-300);
+  /* Más claro que el fondo de las tarjetas para que los campos se distingan (contraste de 3:1) */
+  --border: #5a666d;
+  --soft: #26301c;
+  --focus: var(--brand-lime-500);
+  --danger: #ff8a8e;
+  --macro-protein: #e8789f;
+  --macro-fat: var(--brand-lime-300);
 }
 
 @theme inline {

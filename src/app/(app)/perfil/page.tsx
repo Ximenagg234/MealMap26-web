@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { ROLE_LABELS } from '@/lib/navigation';
 import { useAuthStore } from '@/stores/auth-store';
 import { MacroGoalsCard } from './MacroGoalsCard';
+import { ThemeCard } from './ThemeCard';
 import { TwoFactorCard } from './TwoFactorCard';
 
 export default function ProfilePage() {
@@ -23,6 +24,7 @@ export default function ProfilePage() {
         </p>
       </section>
       <MacroGoalsCard />
+      <ThemeCard />
       <TwoFactorCard />
       <Button variant="secondary" onClick={() => void logout()}>
         <LogOut aria-hidden className="size-5" />
