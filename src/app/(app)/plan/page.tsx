@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { NoPlan } from '@/components/plan/NoPlan';
 import { ShoppingList } from '@/components/plan/ShoppingList';
 import { WeekPlan } from '@/components/plan/WeekPlan';
@@ -11,29 +11,20 @@ import { Notice } from '@/components/ui/Notice';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { TabBar, tabId } from '@/components/ui/TabBar';
 import { errorMessage } from '@/stores/create-resource-store';
-import { selectGoalsMissing, useMacrosStore } from '@/stores/macros-store';
-import { useMealPlanStore } from '@/stores/meal-plan-store';
+import { useCurrentPlan } from '@/stores/use-current-plan';
 
 const TABS = ['Mi plan', 'Lista de compras'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function MealPlanPage() {
-  const { plan, status, error, load, generate } = useMealPlanStore();
-  const macros = useMacrosStore();
-  const loadGoals = macros.load;
+  const { plan, status, error, goals, goalsMissing, reload, generate } =
+    useCurrentPlan();
 
   const [tab, setTab] = useState<Tab>('Mi plan');
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-
-  useEffect(() => {
-    void load();
-    void loadGoals();
-  }, [load, loadGoals]);
-
-  const goalsMissing = useMacrosStore(selectGoalsMissing);
 
   const run = async () => {
     setBusy(true);
@@ -64,13 +55,13 @@ export default function MealPlanPage() {
         isEmpty={plan === null}
         emptyContent={
           <NoPlan
-            goals={macros.goals}
+            goals={goals}
             goalsMissing={goalsMissing}
             loading={busy}
             onGenerate={() => void run()}
           />
         }
-        onRetry={() => void load()}
+        onRetry={() => void reload()}
       >
         {plan && (
           <>
@@ -84,7 +75,7 @@ export default function MealPlanPage() {
               {tab === 'Mi plan' ? (
                 <WeekPlan
                   plan={plan}
-                  goals={macros.goals}
+                  goals={goals}
                   onRegenerate={() => setConfirming(true)}
                 />
               ) : (

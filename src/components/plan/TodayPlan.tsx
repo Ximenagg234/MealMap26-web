@@ -2,14 +2,12 @@
 
 import { CalendarDays } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect } from 'react';
 import { buttonStyles } from '@/components/ui/button-styles';
 import { DataState } from '@/components/ui/DataState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import type { MacroGoals } from '@/lib/macros';
 import { todayDayOfWeek, type PlanDay } from '@/lib/meal-plan';
-import { selectGoalsMissing, useMacrosStore } from '@/stores/macros-store';
-import { useMealPlanStore } from '@/stores/meal-plan-store';
+import { useCurrentPlan } from '@/stores/use-current-plan';
 import { DayMeals } from './DayMeals';
 import { DaySummary } from './DaySummary';
 
@@ -43,15 +41,7 @@ function TodaySummary({ day, goals }: { day: PlanDay; goals: MacroGoals }) {
 
 // Resumen del día para la pantalla de inicio: las comidas de hoy y el avance frente a las metas
 export function TodayPlan() {
-  const { plan, status, error, load } = useMealPlanStore();
-  const goals = useMacrosStore((state) => state.goals);
-  const goalsMissing = useMacrosStore(selectGoalsMissing);
-  const loadGoals = useMacrosStore((state) => state.load);
-
-  useEffect(() => {
-    void load();
-    void loadGoals();
-  }, [load, loadGoals]);
+  const { plan, status, error, goals, goalsMissing, reload } = useCurrentPlan();
 
   return (
     <section aria-labelledby="today-title" className="flex flex-col gap-4">
@@ -80,7 +70,7 @@ export function TodayPlan() {
             </Link>
           </EmptyState>
         }
-        onRetry={() => void load()}
+        onRetry={() => void reload()}
       >
         {plan && (
           <TodaySummary day={plan.days[todayDayOfWeek() - 1]} goals={goals} />
