@@ -74,11 +74,11 @@ De `DESIGN.md` se omite lo que la API no ofrece (escaneo, rachas, calorías cons
 
 ## 6. Reparto propuesto
 
-| Persona | Parte |
+| Integrante | Parte |
 |---|---|
-| 1 (va primero) | Proyecto base, tokens y componentes, navegación, cliente de la API, estado de sesión, autenticación con 2FA, rutas protegidas por rol y pipeline |
-| 2 | Recetas, nevera y administración del catálogo, con paginación |
-| 3 | Plan semanal, lista de compras, metas, administración de usuarios y despliegue |
+| Ximena (va primero) | Proyecto base, tokens y componentes, navegación, cliente de la API, estado de sesión, autenticación con 2FA, rutas protegidas por rol y pipeline |
+| Natalia Delgado | Recetas, nevera y administración del catálogo, con paginación |
+| Juan David Calderón | Plan semanal, lista de compras, metas, administración de usuarios y despliegue |
 
 Cada persona escribe las pruebas de lo suyo y su sección del informe y del README.
 
