@@ -55,6 +55,7 @@ export function DaySummary({ totals, goals }: DaySummaryProps) {
           fraction={goalProgress(totals.calories, calorieGoal)}
           size={72}
           strokeWidth={6}
+          label="Calorías"
         >
           <Flame aria-hidden className="size-6" />
         </Ring>
@@ -75,6 +76,7 @@ export function DaySummary({ totals, goals }: DaySummaryProps) {
                 size={56}
                 strokeWidth={5}
                 colorClass={color}
+                label={name}
               >
                 <Icon aria-hidden className="size-5" />
               </Ring>

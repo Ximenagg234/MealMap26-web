@@ -10,6 +10,8 @@ type RingProps = {
   strokeWidth?: number;
   // Color del arco; sin él se usa el de acento, o el de aviso si se pasó de la meta
   colorClass?: string;
+  // Nombre accesible; sin él el anillo es solo decoración y el contenido ya dice lo mismo
+  label?: string;
   children?: ReactNode;
 };
 
@@ -19,18 +21,36 @@ export function Ring({
   size = 40,
   strokeWidth = 4,
   colorClass,
+  label,
   children,
 }: RingProps) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const filled = fraction === null ? 0 : Math.min(1, Math.max(0, fraction));
+  const overPercent =
+    fraction !== null && fraction > OVER_GOAL
+      ? Math.round(fraction * 100)
+      : null;
   const color =
     colorClass ??
     (fraction === null
       ? 'text-muted'
-      : fraction > OVER_GOAL
+      : overPercent !== null
         ? 'text-danger'
         : 'text-focus');
+  const progress = {
+    role: 'progressbar',
+    'aria-label': label,
+    'aria-valuemin': 0,
+    'aria-valuemax': 100,
+    // Sin meta no hay avance que reportar: la barra queda indeterminada
+    'aria-valuenow': fraction === null ? undefined : Math.round(filled * 100),
+    // El arco se detiene en 100 %, así que el exceso se dice con palabras
+    'aria-valuetext':
+      overPercent === null
+        ? undefined
+        : `${overPercent} %, por encima de la meta`,
+  };
   const circle = {
     cx: size / 2,
     cy: size / 2,
@@ -41,6 +61,7 @@ export function Ring({
 
   return (
     <span
+      {...(label ? progress : {})}
       className={`relative inline-grid shrink-0 place-items-center ${color}`}
       style={{ width: size, height: size }}
     >
@@ -48,7 +69,6 @@ export function Ring({
         aria-hidden
         width={size}
         height={size}
-        data-fraction={filled}
         className="absolute inset-0 -rotate-90"
       >
         <circle

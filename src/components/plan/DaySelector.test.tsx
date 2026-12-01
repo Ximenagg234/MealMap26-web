@@ -45,7 +45,7 @@ describe('DaySelector', () => {
   });
 
   it('dibuja un anillo por día con su avance', () => {
-    const { container } = render(
+    render(
       <DaySelector
         days={chips.map((chip, index) => ({
           ...chip,
@@ -57,10 +57,13 @@ describe('DaySelector', () => {
       />,
     );
 
-    const rings = container.querySelectorAll('svg');
-    expect(rings).toHaveLength(7);
-    expect(rings[0]).toHaveAttribute('data-fraction', '0');
-    expect(rings[1]).toHaveAttribute('data-fraction', '1');
+    expect(screen.getAllByRole('progressbar')).toHaveLength(7);
+    expect(
+      screen.getByRole('progressbar', { name: 'Calorías del lunes' }),
+    ).not.toHaveAttribute('aria-valuenow');
+    expect(
+      screen.getByRole('progressbar', { name: 'Calorías del martes' }),
+    ).toHaveAttribute('aria-valuenow', '100');
   });
 
   it('avisa qué día se eligió', async () => {

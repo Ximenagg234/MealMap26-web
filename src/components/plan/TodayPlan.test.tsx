@@ -45,7 +45,7 @@ describe('TodayPlan', () => {
     expect(screen.getByRole('region', { name: 'Calorías' })).toHaveTextContent(
       `${formatNumber(1830)} / ${formatNumber(2000)}`,
     );
-    expect(document.querySelectorAll('svg[data-fraction]')).toHaveLength(4);
+    expect(screen.getAllByRole('progressbar')).toHaveLength(4);
   });
 
   it('pone primero el avance del día y después las comidas', async () => {

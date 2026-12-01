@@ -48,7 +48,12 @@ export function DaySelector({
             >
               {short}
             </span>
-            <Ring fraction={fraction} size={40} strokeWidth={3}>
+            <Ring
+              fraction={fraction}
+              size={40}
+              strokeWidth={3}
+              label={`Calorías del ${name.toLowerCase()}`}
+            >
               <span
                 className={`grid size-8 place-items-center rounded-full text-sm font-bold ${isSelected ? 'bg-primary text-on-primary' : ''}`}
               >

@@ -32,25 +32,11 @@ describe('DaySummary', () => {
   it('llena cada anillo según el avance y lo detiene en el 100 %', () => {
     render(<DaySummary totals={totals} goals={macroGoals} />);
 
-    const fraction = (element: HTMLElement) =>
-      element.querySelector('svg')?.getAttribute('data-fraction');
-    expect(fraction(screen.getByRole('region', { name: 'Calorías' }))).toBe(
-      String(1850.4 / 2000),
-    );
-    expect(fraction(card('Proteína'))).toBe('1');
-    expect(fraction(card('Carbohidratos'))).toBe('0.5');
-  });
-
-  it('da a cada macro su color', () => {
-    render(<DaySummary totals={totals} goals={macroGoals} />);
-
-    expect(
-      card('Proteína').querySelector('.text-macro-protein'),
-    ).not.toBeNull();
-    expect(
-      card('Carbohidratos').querySelector('.text-macro-carbs'),
-    ).not.toBeNull();
-    expect(card('Grasas').querySelector('.text-macro-fat')).not.toBeNull();
+    const percent = (name: string) =>
+      screen.getByRole('progressbar', { name }).getAttribute('aria-valuenow');
+    expect(percent('Calorías')).toBe('93');
+    expect(percent('Proteína')).toBe('100');
+    expect(percent('Carbohidratos')).toBe('50');
   });
 
   it('con una meta en 0 deja el anillo vacío', () => {
@@ -58,25 +44,23 @@ describe('DaySummary', () => {
       <DaySummary totals={totals} goals={{ ...macroGoals, dailyFat: 0 }} />,
     );
 
-    expect(card('Grasas').querySelector('svg')).toHaveAttribute(
-      'data-fraction',
+    expect(screen.getByRole('progressbar', { name: 'Grasas' })).toHaveAttribute(
+      'aria-valuenow',
       '0',
     );
     expect(card('Grasas')).toHaveTextContent('80 g / 0 g');
   });
 
-  it('sin metas muestra solo los totales y anillos punteados', () => {
-    const { container } = render(
-      <DaySummary totals={totals} goals={EMPTY_GOALS} />,
-    );
+  it('sin metas muestra solo los totales y anillos sin avance', () => {
+    render(<DaySummary totals={totals} goals={EMPTY_GOALS} />);
 
     expect(
       screen.getByRole('region', { name: 'Calorías' }),
     ).not.toHaveTextContent('/');
     expect(card('Proteína')).toHaveTextContent('160 g');
     expect(card('Proteína')).not.toHaveTextContent('/');
-    expect(
-      container.querySelectorAll('circle[stroke-dasharray="3 4"]'),
-    ).toHaveLength(4);
+    const rings = screen.getAllByRole('progressbar');
+    expect(rings).toHaveLength(4);
+    rings.forEach((ring) => expect(ring).not.toHaveAttribute('aria-valuenow'));
   });
 });

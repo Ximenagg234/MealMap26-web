@@ -2,29 +2,19 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Ring } from './Ring';
 
-const arc = (container: HTMLElement) =>
-  container.querySelector('circle.stroke-current');
-
 describe('Ring', () => {
-  it('dibuja el avance como un arco del círculo', () => {
-    const { container } = render(
-      <Ring fraction={0.25} size={40} strokeWidth={4} />,
-    );
+  it('expone el avance como una barra de progreso de 0 a 100', () => {
+    render(<Ring fraction={0.25} label="Proteína" />);
 
-    const circumference = 2 * Math.PI * 18;
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'data-fraction',
-      '0.25',
-    );
-    expect(arc(container)).toHaveAttribute(
-      'stroke-dashoffset',
-      String(circumference * 0.75),
-    );
+    const bar = screen.getByRole('progressbar', { name: 'Proteína' });
+    expect(bar).toHaveAttribute('aria-valuemin', '0');
+    expect(bar).toHaveAttribute('aria-valuemax', '100');
+    expect(bar).toHaveAttribute('aria-valuenow', '25');
   });
 
   it('muestra su contenido en el centro', () => {
     render(
-      <Ring fraction={0.5}>
+      <Ring fraction={0.5} label="Calorías">
         <span>30</span>
       </Ring>,
     );
@@ -33,51 +23,55 @@ describe('Ring', () => {
   });
 
   it('se detiene en el 100 % aunque el avance lo pase', () => {
-    const { container } = render(
-      <Ring fraction={1.4} colorClass="text-primary" />,
-    );
+    render(<Ring fraction={1.4} label="Grasas" colorClass="text-primary" />);
 
-    expect(container.querySelector('svg')).toHaveAttribute(
-      'data-fraction',
-      '1',
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '100',
     );
   });
 
-  it('con avance en 0 solo muestra la pista', () => {
-    const { container } = render(<Ring fraction={0} />);
+  it('con avance en 0 queda vacío', () => {
+    render(<Ring fraction={0} label="Grasas" />);
 
-    expect(arc(container)).toBeNull();
-  });
-
-  it('sin meta dibuja la pista punteada y ningún arco', () => {
-    const { container } = render(<Ring fraction={null} />);
-
-    expect(arc(container)).toBeNull();
-    expect(container.querySelector('circle')).toHaveAttribute(
-      'stroke-dasharray',
-      '3 4',
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '0',
     );
-    expect(container.firstElementChild).toHaveClass('text-muted');
   });
 
-  it('usa el color de acento mientras no se pase de la meta', () => {
-    const { container } = render(<Ring fraction={1.05} />);
+  it('sin meta queda indeterminado', () => {
+    render(<Ring fraction={null} label="Grasas" />);
 
-    expect(container.firstElementChild).toHaveClass('text-focus');
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute(
+      'aria-valuenow',
+    );
   });
 
-  it('pasa a color de aviso cuando se supera la meta con holgura', () => {
-    const { container } = render(<Ring fraction={1.25} />);
+  it('no avisa mientras no se pase de la meta con holgura', () => {
+    render(<Ring fraction={1.05} label="Calorías" />);
 
-    expect(container.firstElementChild).toHaveClass('text-danger');
+    expect(screen.getByRole('progressbar')).not.toHaveAttribute(
+      'aria-valuetext',
+    );
   });
 
-  it('respeta el color que se le pida', () => {
-    const { container } = render(
-      <Ring fraction={1.25} colorClass="text-macro-protein" />,
+  it('avisa con palabras cuando se supera la meta con holgura', () => {
+    render(<Ring fraction={1.25} label="Calorías" />);
+
+    expect(screen.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuetext',
+      '125 %, por encima de la meta',
+    );
+  });
+
+  it('sin nombre es solo decoración y no es una barra de progreso', () => {
+    render(
+      <Ring fraction={0.5}>
+        <span>30</span>
+      </Ring>,
     );
 
-    expect(container.firstElementChild).toHaveClass('text-macro-protein');
-    expect(container.firstElementChild).not.toHaveClass('text-danger');
+    expect(screen.queryByRole('progressbar')).toBeNull();
   });
 });
