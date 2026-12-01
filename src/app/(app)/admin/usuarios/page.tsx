@@ -80,6 +80,9 @@ function UsersAdmin({ selfId }: { selfId: string }) {
         }
         onRetry={() => void load()}
       >
+        <p className="text-sm text-muted">
+          {`Mostrando ${visible.length} de ${items.length} cuentas`}
+        </p>
         <ul className="flex flex-col gap-3">
           {pageItems.map((item) => (
             <UserRow

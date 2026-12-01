@@ -54,7 +54,5 @@ test('el administrador no puede cambiar su propio rol', async ({ page }) => {
   await expect(
     page.getByRole('button', { name: `Quitar administrador: ${ADMIN.email}` }),
   ).toBeDisabled();
-  await expect(
-    page.getByText('Esta es tu cuenta: no puedes cambiar tu propio rol.'),
-  ).toBeVisible();
+  await expect(page.getByText('Tú', { exact: true })).toBeVisible();
 });

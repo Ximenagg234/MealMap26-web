@@ -15,25 +15,43 @@ const renderRow = (
   );
 
 describe('UserRow', () => {
-  it('muestra el correo, el rol, el 2FA y la fecha de registro', () => {
-    renderRow(makeUser(2, { twoFAEnabled: true }));
+  it('muestra el correo y su inicial', () => {
+    renderRow();
 
     expect(screen.getByText('persona2@example.com')).toBeVisible();
-    expect(
-      screen.getByText(
-        'Usuario · Verificación en dos pasos activa · Registro: 1 de octubre de 2026',
-      ),
-    ).toBeVisible();
+    expect(screen.getByText('p')).toBeVisible();
   });
 
-  it('avisa cuando no tiene verificación en dos pasos', () => {
-    renderRow(makeUser(2, { twoFAEnabled: false, role: 'ADMIN' }));
+  it('muestra el rol como una etiqueta', () => {
+    renderRow(makeUser(2, { role: 'ADMIN' }));
 
-    expect(
-      screen.getByText(
-        'Administrador · Sin verificación en dos pasos · Registro: 1 de octubre de 2026',
-      ),
-    ).toBeVisible();
+    expect(screen.getByText('Administrador')).toHaveClass('bg-primary');
+  });
+
+  it('distingue el rol de usuario del de administrador', () => {
+    renderRow();
+
+    expect(screen.getByText('Usuario')).toHaveClass('bg-soft');
+    expect(screen.getByText('Usuario')).not.toHaveClass('bg-primary');
+  });
+
+  it('muestra si tiene la verificación en dos pasos', () => {
+    renderRow(makeUser(2, { twoFAEnabled: true }));
+
+    expect(screen.getByText('2FA activo')).toBeVisible();
+    expect(screen.queryByText('Sin 2FA')).toBeNull();
+  });
+
+  it('avisa cuando no la tiene', () => {
+    renderRow(makeUser(2, { twoFAEnabled: false }));
+
+    expect(screen.getByText('Sin 2FA')).toBeVisible();
+  });
+
+  it('muestra la fecha de registro', () => {
+    renderRow();
+
+    expect(screen.getByText('Registro: 1 de octubre de 2026')).toBeVisible();
   });
 
   it('a un usuario le ofrece hacerlo administrador', async () => {
@@ -60,16 +78,32 @@ describe('UserRow', () => {
     ).toBeEnabled();
   });
 
-  it('no deja cambiar el rol de la propia cuenta y explica por qué', () => {
+  it('no marca como propia una cuenta ajena', () => {
+    renderRow();
+
+    expect(screen.queryByText('Tú')).toBeNull();
+  });
+
+  it('en la propia cuenta muestra "Tú" y no deja cambiar el rol', () => {
+    renderRow(makeUser(1, { role: 'ADMIN' }), { isSelf: true });
+
+    expect(screen.getByText('Tú')).toBeVisible();
+    expect(
+      screen.getByRole('button', {
+        name: 'Quitar administrador: persona1@example.com',
+      }),
+    ).toBeDisabled();
+  });
+
+  it('explica a los lectores de pantalla por qué está deshabilitado', () => {
     renderRow(makeUser(1, { role: 'ADMIN' }), { isSelf: true });
 
     expect(
       screen.getByRole('button', {
         name: 'Quitar administrador: persona1@example.com',
       }),
-    ).toBeDisabled();
-    expect(
-      screen.getByText('Esta es tu cuenta: no puedes cambiar tu propio rol.'),
-    ).toBeVisible();
+    ).toHaveAccessibleDescription(
+      'Esta es tu cuenta: no puedes cambiar tu propio rol.',
+    );
   });
 });

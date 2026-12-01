@@ -35,6 +35,25 @@ describe('página de administración de usuarios', () => {
     expect(screen.queryByText('persona2@example.com')).toBeNull();
   });
 
+  it('cuenta las cuentas mostradas frente al total', async () => {
+    routeFetch({ 'GET /users': jsonResponse(users) });
+    const user = userEvent.setup();
+    render(<UsersAdminPage />);
+
+    expect(await screen.findByText('Mostrando 3 de 3 cuentas')).toBeVisible();
+
+    await user.type(screen.getByLabelText('Buscar usuario'), 'persona3');
+
+    expect(screen.getByText('Mostrando 1 de 3 cuentas')).toBeVisible();
+  });
+
+  it('marca la propia cuenta con "Tú"', async () => {
+    routeFetch({ 'GET /users': jsonResponse(users) });
+    render(<UsersAdminPage />);
+
+    expect(await screen.findByText('Tú')).toBeVisible();
+  });
+
   it('avisa cuando la búsqueda no encuentra a nadie', async () => {
     routeFetch({ 'GET /users': jsonResponse(users) });
     const user = userEvent.setup();
