@@ -35,7 +35,8 @@
     --card: var(--ink-700);
     --text: var(--surface-50);
     --muted: var(--ink-300);
-    --border: #3b4348;
+    /* Más claro que el fondo de las tarjetas para que los campos se distingan (contraste de 3:1) */
+    --border: #5a666d;
     --soft: #26301c;
     --focus: var(--brand-lime-500);
     --danger: #ff8a8e;
