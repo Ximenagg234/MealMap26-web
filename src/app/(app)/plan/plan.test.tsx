@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatNumber } from '@/lib/catalog';
 import { EMPTY_GOALS } from '@/lib/macros';
-import { macroGoals, weeklyPlan } from '@/test/fixtures';
+import { macroGoals, shoppingItems, weeklyPlan } from '@/test/fixtures';
 import { jsonResponse, routeFetch, signIn } from '@/test/helpers';
 import MealPlanPage from './page';
 
@@ -218,6 +218,76 @@ describe('página del plan semanal', () => {
       expect(
         screen.getByRole('link', { name: /Receta breakfast 3/ }),
       ).toBeVisible();
+    });
+  });
+
+  describe('lista de compras', () => {
+    const routes = () =>
+      routeFetch({
+        'GET /meal-plan': jsonResponse(weeklyPlan),
+        'GET /users/me/macros': jsonResponse(macroGoals),
+        'GET /meal-plan/shopping-list': jsonResponse({
+          weekStartDate: '2026-11-30',
+          items: shoppingItems,
+        }),
+      });
+
+    it('ofrece las dos pestañas cuando hay plan', async () => {
+      routes();
+      render(<MealPlanPage />);
+
+      expect(
+        await screen.findByRole('tab', { name: 'Mi plan' }),
+      ).toHaveAttribute('aria-selected', 'true');
+      expect(
+        screen.getByRole('tab', { name: 'Lista de compras' }),
+      ).toBeVisible();
+    });
+
+    it('muestra los ingredientes al abrir la pestaña', async () => {
+      routes();
+      const user = userEvent.setup();
+      render(<MealPlanPage />);
+
+      await user.click(
+        await screen.findByRole('tab', { name: 'Lista de compras' }),
+      );
+
+      expect(await screen.findByText('500 g de arroz')).toBeVisible();
+      expect(
+        screen.getByRole('tabpanel', { name: 'Lista de compras' }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole('link', { name: /Receta breakfast/ }),
+      ).toBeNull();
+    });
+
+    it('vuelve al plan desde la lista', async () => {
+      routes();
+      const user = userEvent.setup();
+      render(<MealPlanPage />);
+      await user.click(
+        await screen.findByRole('tab', { name: 'Lista de compras' }),
+      );
+      await screen.findByText('500 g de arroz');
+
+      await user.click(screen.getByRole('tab', { name: 'Mi plan' }));
+
+      expect(
+        screen.getByRole('link', { name: /Receta breakfast 3/ }),
+      ).toBeVisible();
+    });
+
+    it('no ofrece pestañas mientras no haya plan', async () => {
+      routeFetch({
+        'GET /meal-plan': NO_PLAN,
+        'GET /users/me/macros': jsonResponse(macroGoals),
+      });
+      render(<MealPlanPage />);
+
+      await screen.findByRole('button', { name: 'Generar plan' });
+
+      expect(screen.queryByRole('tablist')).toBeNull();
     });
   });
 

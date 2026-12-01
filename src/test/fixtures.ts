@@ -6,7 +6,7 @@ import type {
   Suggestion,
 } from '@/lib/catalog';
 import type { MacroGoals } from '@/lib/macros';
-import type { MealType, WeeklyPlan } from '@/lib/meal-plan';
+import type { MealType, ShoppingItem, WeeklyPlan } from '@/lib/meal-plan';
 
 export const macroGoals: MacroGoals = {
   dailyCalories: 2000,
@@ -134,3 +134,20 @@ export const weeklyPlan: WeeklyPlan = {
     };
   }),
 };
+
+export const shoppingItems: ShoppingItem[] = [
+  {
+    ingredientId: 'ing-2',
+    name: 'Arroz',
+    quantity: 500,
+    unit: 'g',
+    label: '500 g de arroz',
+  },
+  {
+    ingredientId: 'ing-1',
+    name: 'Pechuga de pollo',
+    quantity: 1054,
+    unit: 'g',
+    label: '1,06 kg de pechuga de pollo',
+  },
+];

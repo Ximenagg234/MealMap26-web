@@ -1,4 +1,4 @@
-import type { Macros } from './catalog';
+import type { Macros, Unit } from './catalog';
 
 // Formas del plan semanal tal como las entrega la API
 
@@ -19,6 +19,15 @@ export type WeeklyPlan = {
   id: string;
   weekStartDate: string;
   days: PlanDay[];
+};
+
+// label es el texto listo para mostrar, por ejemplo "1,06 kg de pechuga de pollo"
+export type ShoppingItem = {
+  ingredientId: string;
+  name: string;
+  quantity: number;
+  unit: Unit;
+  label: string;
 };
 
 export const MEAL_LABELS: Record<MealType, string> = {
