@@ -81,7 +81,7 @@ jobs:
 
       # Se clona fuera del proyecto para que no entre en el análisis ni en el build del frontend
       - name: Descargar la API
-        run: git clone --depth 1 https://github.com/mealmap26/MealMap26.git "$RUNNER_TEMP/api"
+        run: git clone --depth 1 https://github.com/Ximenagg234/MealMap26.git "$RUNNER_TEMP/api"
 
       - name: Compilar y levantar la API
         run: |
