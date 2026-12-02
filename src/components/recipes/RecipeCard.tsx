@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
 import type { RecipeSummary } from '@/lib/catalog';
+import { DietBadges } from './DietBadges';
 import { MacroBadges } from './MacroBadges';
 
 export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
@@ -18,6 +19,7 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
           <Clock aria-hidden className="size-4" />
           {recipe.prepTimeMinutes} min
         </span>
+        <DietBadges diet={recipe.diet} allergens={recipe.allergens} />
         <MacroBadges macros={recipe} />
       </Link>
     </li>

@@ -19,6 +19,53 @@ export const INGREDIENT_TYPE_LABELS: Record<IngredientType, string> = {
   PANTRY: 'Despensa',
 };
 
+// Para quién es apta una receta o un ingrediente; la receta toma el valor más restrictivo
+export const DIETS = ['VEGAN', 'VEGETARIAN', 'OMNIVORE'] as const;
+export type Diet = (typeof DIETS)[number];
+
+export const DIET_LABELS: Record<Diet, string> = {
+  VEGAN: 'Vegana',
+  VEGETARIAN: 'Vegetariana',
+  OMNIVORE: 'Con carne o pescado',
+};
+
+export const ALLERGENS = [
+  'GLUTEN',
+  'LACTOSE',
+  'EGG',
+  'NUTS',
+  'PEANUT',
+  'SOY',
+  'FISH',
+  'SHELLFISH',
+  'SESAME',
+] as const;
+export type Allergen = (typeof ALLERGENS)[number];
+
+export const ALLERGEN_LABELS: Record<Allergen, string> = {
+  GLUTEN: 'Gluten',
+  LACTOSE: 'Lactosa',
+  EGG: 'Huevo',
+  NUTS: 'Frutos secos',
+  PEANUT: 'Maní',
+  SOY: 'Soya',
+  FISH: 'Pescado',
+  SHELLFISH: 'Mariscos',
+  SESAME: 'Ajonjolí',
+};
+
+export const ALLERGEN_EMOJI: Record<Allergen, string> = {
+  GLUTEN: '🌾',
+  LACTOSE: '🥛',
+  EGG: '🥚',
+  NUTS: '🌰',
+  PEANUT: '🥜',
+  SOY: '🫘',
+  FISH: '🐟',
+  SHELLFISH: '🦐',
+  SESAME: '🌱',
+};
+
 export type Category = { id: string; name: string };
 
 export type Ingredient = {
@@ -30,6 +77,8 @@ export type Ingredient = {
   fatPer100g: number;
   gramsPerUnit: number | null;
   type: IngredientType;
+  diet: Diet;
+  allergens: Allergen[];
 };
 
 // Macros por porción
@@ -47,6 +96,8 @@ export type RecipeSummary = Macros & {
   prepTimeMinutes: number;
   servingSize: number;
   category: Category;
+  diet: Diet;
+  allergens: Allergen[];
 };
 
 export type RecipeLine = {
@@ -71,7 +122,10 @@ export type RecipeInput = {
 export type FridgeItem = { ingredientId: string; name: string };
 
 export type Suggestion = {
-  recipe: Omit<RecipeSummary, 'description' | 'servingSize'>;
+  recipe: Omit<
+    RecipeSummary,
+    'description' | 'servingSize' | 'diet' | 'allergens'
+  >;
   matchedIngredients: number;
   totalIngredients: number;
   missingIngredients: Category[];

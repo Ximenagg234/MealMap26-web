@@ -288,6 +288,36 @@ describe('catálogo: ingredientes', () => {
       fatPer100g: 6.1,
       gramsPerUnit: null,
       type: 'FRESH',
+      diet: 'OMNIVORE',
+      allergens: [],
+    });
+  });
+
+  it('envía la dieta y los alérgenos del ingrediente', async () => {
+    const fetchMock = routeFetch({
+      ...lists,
+      'POST /ingredients': jsonResponse({ ...chicken, id: 'n' }, 201),
+    });
+    const user = userEvent.setup();
+    await openIngredients();
+
+    await user.click(screen.getByRole('button', { name: 'Nuevo ingrediente' }));
+    await user.type(screen.getByLabelText('Nombre'), 'Tempeh');
+    await user.selectOptions(screen.getByLabelText('Dieta'), 'Vegana');
+    await user.click(screen.getByRole('checkbox', { name: 'Soya' }));
+    await user.type(screen.getByLabelText('Calorías por 100 g (kcal)'), '192');
+    await user.type(screen.getByLabelText('Proteína por 100 g (g)'), '20');
+    await user.type(
+      screen.getByLabelText('Carbohidratos por 100 g (g)'),
+      '7.6',
+    );
+    await user.type(screen.getByLabelText('Grasas por 100 g (g)'), '11');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('El ingrediente se creó')).toBeVisible();
+    expect(body(fetchMock, 'POST')).toMatchObject({
+      diet: 'VEGAN',
+      allergens: ['SOY'],
     });
   });
 

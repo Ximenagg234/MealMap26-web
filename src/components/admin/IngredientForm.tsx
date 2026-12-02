@@ -6,6 +6,10 @@ import { z } from 'zod';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import {
+  ALLERGEN_LABELS,
+  ALLERGENS,
+  DIET_LABELS,
+  DIETS,
   INGREDIENT_TYPE_LABELS,
   INGREDIENT_TYPES,
   type Ingredient,
@@ -30,6 +34,8 @@ const schema = z.object({
   carbsPer100g: macro,
   fatPer100g: macro,
   type: z.enum(INGREDIENT_TYPES),
+  diet: z.enum(DIETS),
+  allergens: z.array(z.enum(ALLERGENS)),
   gramsPerUnit: z
     .number({ error: numberError })
     .positive('Debe ser mayor que 0')
@@ -63,6 +69,9 @@ export function IngredientForm({
       gramsPerUnit: item?.gramsPerUnit ?? null,
       // Igual que la API, un ingrediente nuevo va a la despensa
       type: item?.type ?? 'PANTRY',
+      // Sin saber, no se supone apto para nadie (igual que la API)
+      diet: item?.diet ?? 'OMNIVORE',
+      allergens: item?.allergens ?? [],
     },
   });
   const { serverError, submit } = useFormSubmit(
@@ -94,6 +103,34 @@ export function IngredientForm({
         error={errors.type?.message}
         {...register('type')}
       />
+      <SelectField
+        label="Dieta"
+        options={DIETS.map((diet) => ({
+          value: diet,
+          label: DIET_LABELS[diet],
+        }))}
+        error={errors.diet?.message}
+        {...register('diet')}
+      />
+      <fieldset className="flex flex-col gap-2">
+        <legend className="text-sm font-semibold">Contiene</legend>
+        <div className="flex flex-wrap gap-2">
+          {ALLERGENS.map((allergen) => (
+            <label
+              key={allergen}
+              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm has-checked:border-focus has-checked:bg-soft"
+            >
+              <input
+                type="checkbox"
+                value={allergen}
+                className="size-4 accent-[var(--focus)]"
+                {...register('allergens')}
+              />
+              {ALLERGEN_LABELS[allergen]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <TextField
         label="Calorías por 100 g (kcal)"
         type="number"

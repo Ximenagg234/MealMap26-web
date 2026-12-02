@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { DietBadges } from '@/components/recipes/DietBadges';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Alert } from '@/components/ui/Alert';
@@ -57,6 +58,7 @@ export default function RecipeDetailPage() {
               {recipe.servingSize} porciones
             </span>
           </p>
+          <DietBadges diet={recipe.diet} allergens={recipe.allergens} />
           <section aria-labelledby="macros" className="flex flex-col gap-2">
             <h2 id="macros" className="font-semibold">
               Macros por porción

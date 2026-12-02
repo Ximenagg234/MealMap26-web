@@ -27,6 +27,8 @@ export const chicken: Ingredient = {
   fatPer100g: 3.6,
   gramsPerUnit: null,
   type: 'PROTEIN',
+  diet: 'OMNIVORE',
+  allergens: [],
 };
 
 export const rice: Ingredient = {
@@ -53,6 +55,8 @@ export function makeRecipe(
     carbs: 70.23,
     fat: 12.77,
     category,
+    diet: 'OMNIVORE',
+    allergens: [],
     ...overrides,
   };
 }
