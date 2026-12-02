@@ -75,6 +75,16 @@ Para probar la asignación de roles: crea una cuenta, entra como administrador, 
 - `src/stores/users-store.ts`: las cuentas y el cambio de rol, que reemplaza solo la cuenta modificada con la respuesta de la API.
 - Todos olvidan sus datos al volver a cargar, para no mostrar los de otra cuenta mientras llegan los nuevos, y piden con `authRequest`.
 
+## Instalar como aplicación (PWA)
+
+La aplicación publica un manifiesto (`src/app/manifest.ts`) y sus íconos (`public/icons`), así que se puede instalar:
+
+- **Android (Chrome):** menú ⋮ → *Instalar aplicación*.
+- **iPhone (Safari):** botón Compartir → *Agregar a pantalla de inicio*.
+- **Computador (Chrome o Edge):** ícono de instalar en la barra de direcciones.
+
+Se abre en su propia ventana, sin barra del navegador, con el color de marca. No funciona sin conexión: no hay *service worker*, porque los datos vienen de la API y dependen de la sesión.
+
 ## Pruebas
 
 | Comando | Qué hace | Requiere |

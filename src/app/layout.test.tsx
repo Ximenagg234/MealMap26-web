@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import RootLayout, { metadata } from './layout';
+import RootLayout, { metadata, viewport } from './layout';
 
 vi.mock('next/font/google', () => ({
   Fraunces: () => ({ variable: 'font-display' }),
@@ -20,5 +20,13 @@ describe('RootLayout', () => {
 
   it('define el título de la aplicación', () => {
     expect(metadata.title).toBe('MealMap');
+  });
+
+  it('prepara la instalación como aplicación', () => {
+    expect(metadata.appleWebApp).toMatchObject({ capable: true });
+    expect(metadata.icons).toMatchObject({
+      apple: '/icons/apple-touch-icon.png',
+    });
+    expect(viewport.themeColor).toHaveLength(2);
   });
 });
