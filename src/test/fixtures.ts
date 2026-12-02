@@ -67,6 +67,7 @@ export const recipeDetail: RecipeDetail = {
     name: 'Pollo con arroz',
     description: 'Clásico y sencillo',
   }),
+  instructions: '1. Sellar el pollo.\n2. Cocinar con el arroz.',
   ingredients: [
     {
       ingredientId: chicken.id,

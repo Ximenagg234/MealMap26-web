@@ -138,6 +138,25 @@ export default function RecipeDetailPage() {
               ))}
             </ul>
           </section>
+          {recipe.instructions && (
+            <section
+              aria-labelledby="preparacion"
+              className="flex flex-col gap-2"
+            >
+              <h2 id="preparacion" className="font-semibold">
+                Preparación
+              </h2>
+              <ol className="flex list-decimal flex-col gap-2 rounded-card bg-card py-4 pr-4 pl-9 shadow-soft">
+                {recipe.instructions
+                  .split('\n')
+                  .map((step) => step.replace(/^\s*\d+[.)]\s*/, '').trim())
+                  .filter(Boolean)
+                  .map((step, index) => (
+                    <li key={index}>{step}</li>
+                  ))}
+              </ol>
+            </section>
+          )}
         </>
       )}
     </>

@@ -110,12 +110,17 @@ export type RecipeLine = {
   gramsPerCup: number | null;
 };
 
-export type RecipeDetail = RecipeSummary & { ingredients: RecipeLine[] };
+export type RecipeDetail = RecipeSummary & {
+  // Paso a paso, un paso por línea
+  instructions: string | null;
+  ingredients: RecipeLine[];
+};
 
 // Lo que se envía al crear o editar: los macros los calcula el servidor
 export type RecipeInput = {
   name: string;
   description: string | null;
+  instructions: string | null;
   prepTimeMinutes: number;
   servingSize: number;
   categoryId: string;

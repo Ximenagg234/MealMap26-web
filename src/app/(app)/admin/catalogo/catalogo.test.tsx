@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -497,6 +497,7 @@ describe('catálogo: recetas', () => {
     expect(body(fetchMock, 'POST')).toEqual({
       name: 'Bowl de pollo',
       description: null,
+      instructions: null,
       prepTimeMinutes: 25,
       servingSize: 2,
       categoryId: category.id,
@@ -551,8 +552,48 @@ describe('catálogo: recetas', () => {
     expect(body(fetchMock, 'PATCH')).toMatchObject({
       name: 'Receta 1',
       description: 'Rica',
+      instructions: recipeDetail.instructions,
       categoryId: category.id,
     });
+  });
+
+  it('al editar una receta sin pasos deja el campo vacío', async () => {
+    routeFetch({
+      ...lists,
+      'GET /recipes/rec-1': jsonResponse({
+        ...recipeDetail,
+        instructions: null,
+      }),
+    });
+    const user = userEvent.setup();
+    await openRecipes();
+
+    await user.click(screen.getByRole('button', { name: 'Editar Receta 1' }));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Cantidad 1')).toHaveValue(400),
+    );
+    expect(screen.getByLabelText(/Paso a paso/)).toHaveValue('');
+  });
+
+  it('no deja guardar un paso a paso demasiado largo', async () => {
+    routeFetch({
+      ...lists,
+      'GET /recipes/rec-1': jsonResponse(recipeDetail),
+    });
+    const user = userEvent.setup();
+    await openRecipes();
+    await user.click(screen.getByRole('button', { name: 'Editar Receta 1' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Cantidad 1')).toHaveValue(400),
+    );
+
+    fireEvent.change(screen.getByLabelText(/Paso a paso/), {
+      target: { value: 'x'.repeat(8001) },
+    });
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('Usa máximo 8000 caracteres')).toBeVisible();
   });
 
   it('avisa si no se pudieron cargar los ingredientes de la receta', async () => {

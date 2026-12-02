@@ -41,6 +41,7 @@ const schema = z.object({
     .min(2, 'Usa al menos 2 caracteres')
     .max(120, 'Usa máximo 120 caracteres'),
   description: z.string().trim().max(1000, 'Usa máximo 1000 caracteres'),
+  instructions: z.string().trim().max(8000, 'Usa máximo 8000 caracteres'),
   prepTimeMinutes: z
     .number({ error: numberError })
     .int('Usa un número entero')
@@ -67,6 +68,7 @@ type Values = z.infer<typeof schema>;
 const toInput = (values: Values): RecipeInput => ({
   ...values,
   description: values.description || null,
+  instructions: values.instructions || null,
 });
 
 const emptyLine = { ingredientId: '', quantity: 100, unit: 'g' as Unit };
@@ -85,6 +87,7 @@ export function RecipeForm({
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
@@ -92,6 +95,7 @@ export function RecipeForm({
     defaultValues: {
       name: item?.name ?? '',
       description: item?.description ?? '',
+      instructions: '',
       prepTimeMinutes: item?.prepTimeMinutes,
       servingSize: item?.servingSize,
       categoryId: item?.category.id ?? '',
@@ -114,17 +118,18 @@ export function RecipeForm({
   useEffect(() => {
     if (!itemId) return;
     authRequest<RecipeDetail>(`/recipes/${itemId}`)
-      .then(({ ingredients: lines }) =>
+      .then(({ ingredients: lines, instructions }) => {
+        setValue('instructions', instructions ?? '');
         replace(
           lines.map(({ ingredientId, quantity, unit }) => ({
             ingredientId,
             quantity,
             unit,
           })),
-        ),
-      )
+        );
+      })
       .catch((cause) => setLoadError(errorMessage(cause)));
-  }, [itemId, replace]);
+  }, [itemId, replace, setValue]);
 
   const ingredientOptions = ingredients.map(({ id, name }) => ({
     value: id,
@@ -147,6 +152,22 @@ export function RecipeForm({
         error={errors.description?.message}
         {...register('description')}
       />
+      <div className="flex flex-col gap-2">
+        <label htmlFor="instructions" className="text-sm font-semibold">
+          Paso a paso, opcional (un paso por línea)
+        </label>
+        <textarea
+          id="instructions"
+          rows={6}
+          className="rounded-button border border-border bg-card p-4 text-base text-text"
+          {...register('instructions')}
+        />
+        {errors.instructions && (
+          <p className="text-sm font-medium text-danger">
+            {errors.instructions.message}
+          </p>
+        )}
+      </div>
       <SelectField
         label="Categoría"
         placeholder="Elige una categoría"

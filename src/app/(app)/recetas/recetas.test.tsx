@@ -255,6 +255,26 @@ describe('detalle de una receta', () => {
     expect(
       screen.getByRole('link', { name: /Volver a recetas/ }),
     ).toHaveAttribute('href', '/recetas');
+    const steps = within(
+      screen.getByRole('region', { name: 'Preparación' }),
+    ).getAllByRole('listitem');
+    expect(steps.map((step) => step.textContent)).toEqual([
+      'Sellar el pollo.',
+      'Cocinar con el arroz.',
+    ]);
+  });
+
+  it('sin paso a paso no muestra la sección de preparación', async () => {
+    routeFetch({
+      'GET /recipes/rec-1': jsonResponse({
+        ...recipeDetail,
+        instructions: null,
+      }),
+    });
+    render(<RecipeDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Pollo con arroz' });
+    expect(screen.queryByRole('region', { name: 'Preparación' })).toBeNull();
   });
 
   it('permite ver los ingredientes en tazas según el peso de cada uno', async () => {
