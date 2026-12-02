@@ -1,18 +1,28 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { category, makeRecipe, recipeDetail } from '@/test/fixtures';
 import { jsonResponse, routeFetch, signIn } from '@/test/helpers';
+import { EMPTY_PREFERENCES } from '@/lib/preferences';
+import { usePreferencesStore } from '@/stores/preferences-store';
 import RecipesPage from './page';
 import RecipeDetailPage from './[id]/page';
 
 let params = { id: 'rec-1' };
 vi.mock('next/navigation', () => ({ useParams: () => params }));
 
-const recipes = Array.from({ length: 8 }, (_, index) => makeRecipe(index + 1));
+const recipes = Array.from({ length: 14 }, (_, index) => makeRecipe(index + 1));
+
+const noRestrictions = { ...EMPTY_PREFERENCES, preferencesCompleted: true };
 
 describe('lista de recetas', () => {
-  beforeEach(() => signIn('USER'));
+  beforeEach(() => {
+    signIn('USER');
+    usePreferencesStore.setState({
+      preferences: noRestrictions,
+      status: 'ready',
+    });
+  });
 
   it('muestra la primera página y permite pasar a la siguiente', async () => {
     routeFetch({
@@ -22,8 +32,9 @@ describe('lista de recetas', () => {
     render(<RecipesPage />);
 
     expect(await screen.findByText('Receta 1')).toBeVisible();
-    expect(screen.queryByText('Receta 7')).toBeNull();
-    expect(screen.getByRole('link', { name: /Receta 1/ })).toHaveAttribute(
+    expect(screen.getByText('Receta 12')).toBeVisible();
+    expect(screen.queryByText('Receta 13')).toBeNull();
+    expect(screen.getByText('Receta 1').closest('a')).toHaveAttribute(
       'href',
       '/recetas/rec-1',
     );
@@ -32,8 +43,59 @@ describe('lista de recetas', () => {
       screen.getByRole('button', { name: 'Página siguiente' }),
     );
 
-    expect(screen.getByText('Receta 7')).toBeVisible();
+    expect(screen.getByText('Receta 13')).toBeVisible();
     expect(screen.getByText('Página 2 de 2')).toBeVisible();
+  });
+
+  it('muestra la dieta y los alérgenos de cada receta', async () => {
+    routeFetch({
+      'GET /recipes': jsonResponse([
+        makeRecipe(1, { diet: 'VEGAN', allergens: ['SOY'] }),
+        makeRecipe(2, { diet: 'VEGETARIAN', allergens: ['EGG', 'GLUTEN'] }),
+        makeRecipe(3),
+      ]),
+      'GET /categories': jsonResponse([category]),
+    });
+    render(<RecipesPage />);
+
+    expect(await screen.findByText('Vegana')).toBeVisible();
+    expect(screen.getByText('Contiene: Soya')).toBeVisible();
+    expect(screen.getByText('Vegetariana')).toBeVisible();
+    expect(screen.getByText('Contiene: Huevo, Gluten')).toBeVisible();
+    // La receta con carne y sin alérgenos no lleva etiquetas
+    expect(screen.getAllByText(/Contiene:/)).toHaveLength(2);
+  });
+
+  it('filtra por dieta y por alérgenos excluidos', async () => {
+    const fetchMock = routeFetch({
+      'GET /recipes': jsonResponse(recipes),
+      'GET /categories': jsonResponse([category]),
+      'GET /recipes?diet=VEGAN&excludeAllergens=GLUTEN%2CLACTOSE': jsonResponse(
+        [makeRecipe(1, { diet: 'VEGAN' })],
+      ),
+    });
+    const user = userEvent.setup();
+    render(<RecipesPage />);
+    await screen.findByText('Receta 1');
+
+    await user.selectOptions(
+      screen.getByLabelText('Dieta'),
+      'Vegana (sin ningún producto animal)',
+    );
+    await user.click(screen.getByRole('checkbox', { name: 'Gluten' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Lactosa' }));
+    await user.click(screen.getByRole('button', { name: 'Filtrar' }));
+
+    await waitFor(() => expect(screen.queryByText('Receta 2')).toBeNull());
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/backend/recipes?diet=VEGAN&excludeAllergens=GLUTEN%2CLACTOSE',
+      expect.anything(),
+    );
+
+    // Desmarcar un alérgeno lo quita de la selección
+    await user.click(screen.getByRole('checkbox', { name: 'Gluten' }));
+    expect(screen.getByRole('checkbox', { name: 'Gluten' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Lactosa' })).toBeChecked();
   });
 
   it('envía los filtros a la API y los limpia', async () => {
@@ -64,6 +126,78 @@ describe('lista de recetas', () => {
 
     expect(await screen.findByText('Receta 2')).toBeVisible();
     expect(screen.getByLabelText('Buscar por nombre')).toHaveValue('');
+  });
+
+  it('abre la lista con las restricciones guardadas ya aplicadas', async () => {
+    usePreferencesStore.setState({
+      preferences: {
+        dietPreference: 'VEGETARIAN',
+        avoidedAllergens: ['GLUTEN', 'LACTOSE'],
+        preferencesCompleted: true,
+      },
+      status: 'ready',
+    });
+    const fetchMock = routeFetch({
+      'GET /recipes?diet=VEGETARIAN&excludeAllergens=GLUTEN%2CLACTOSE':
+        jsonResponse([makeRecipe(1, { diet: 'VEGETARIAN' })]),
+      'GET /categories': jsonResponse([category]),
+      'GET /recipes': jsonResponse(recipes),
+    });
+    const user = userEvent.setup();
+    render(<RecipesPage />);
+
+    expect(await screen.findByText('Receta 1')).toBeVisible();
+    expect(screen.getByLabelText('Dieta')).toHaveValue('VEGETARIAN');
+    expect(screen.getByRole('checkbox', { name: 'Gluten' })).toBeChecked();
+    expect(
+      fetchMock.mock.calls.filter(([url]) => String(url).includes('/recipes')),
+    ).toHaveLength(1);
+
+    // Limpiar vuelve a las restricciones guardadas, no a "todo"
+    await user.click(screen.getByRole('checkbox', { name: 'Gluten' }));
+    await user.click(screen.getByRole('button', { name: 'Limpiar' }));
+    expect(screen.getByRole('checkbox', { name: 'Gluten' })).toBeChecked();
+  });
+
+  it('espera a las restricciones antes de pedir las recetas', async () => {
+    usePreferencesStore.setState({
+      preferences: EMPTY_PREFERENCES,
+      status: 'loading',
+    });
+    const fetchMock = routeFetch({
+      'GET /recipes': jsonResponse(recipes),
+      'GET /categories': jsonResponse([category]),
+    });
+    render(<RecipesPage />);
+    await screen.findByRole('option', { name: category.name });
+
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes('/recipes')),
+    ).toBe(false);
+
+    act(() =>
+      usePreferencesStore.setState({
+        preferences: noRestrictions,
+        status: 'ready',
+      }),
+    );
+
+    expect(await screen.findByText('Receta 1')).toBeVisible();
+  });
+
+  it('el administrador ve todo el catálogo sin esperar restricciones', async () => {
+    signIn('ADMIN');
+    usePreferencesStore.setState({
+      preferences: EMPTY_PREFERENCES,
+      status: 'idle',
+    });
+    routeFetch({
+      'GET /recipes': jsonResponse(recipes),
+      'GET /categories': jsonResponse([category]),
+    });
+    render(<RecipesPage />);
+
+    expect(await screen.findByText('Receta 1')).toBeVisible();
   });
 
   it('avisa cuando no hay recetas', async () => {

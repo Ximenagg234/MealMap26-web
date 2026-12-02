@@ -1,9 +1,11 @@
 'use client';
 
 import { SearchX } from 'lucide-react';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { RecipeCard } from '@/components/recipes/RecipeCard';
 import {
+  filtersFromPreferences,
+  NO_FILTERS,
   RecipeFilters,
   type RecipeFilterValues,
 } from '@/components/recipes/RecipeFilters';
@@ -12,23 +14,56 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Pagination } from '@/components/ui/Pagination';
 import { buildQuery } from '@/lib/catalog';
 import { usePagination } from '@/lib/pagination';
+import { useAuthStore } from '@/stores/auth-store';
 import { useCategoriesStore, useRecipesStore } from '@/stores/catalog-stores';
+import { usePreferencesStore } from '@/stores/preferences-store';
+
+// El catálogo es grande: más recetas por página que en el resto de listas
+const RECIPES_PAGE_SIZE = 12;
 
 export default function RecipesPage() {
   const { items, status, error, load } = useRecipesStore();
   const categories = useCategoriesStore((state) => state.items);
   const loadCategories = useCategoriesStore((state) => state.load);
-  const { page, totalPages, setPage, pageItems } = usePagination(items);
+  const { page, totalPages, setPage, pageItems } = usePagination(
+    items,
+    RECIPES_PAGE_SIZE,
+  );
+
+  // Las personas con rol de usuario abren la lista con sus restricciones alimentarias ya aplicadas;
+  // hay que esperar a que lleguen para pedir las recetas una sola vez
+  const isUser = useAuthStore((state) => state.user?.role === 'USER');
+  const preferences = usePreferencesStore((state) => state.preferences);
+  const preferencesStatus = usePreferencesStore((state) => state.status);
+  const preferencesSettled =
+    !isUser || preferencesStatus === 'ready' || preferencesStatus === 'error';
+  const initial =
+    isUser && preferencesStatus === 'ready'
+      ? filtersFromPreferences(preferences)
+      : NO_FILTERS;
+
+  const apply = useCallback(
+    (values: RecipeFilterValues) => {
+      setPage(1);
+      void load(
+        buildQuery({
+          ...values,
+          excludeAllergens: values.excludeAllergens.join(','),
+        }),
+      );
+    },
+    [load, setPage],
+  );
 
   useEffect(() => {
-    void load('');
     void loadCategories('');
-  }, [load, loadCategories]);
+  }, [loadCategories]);
 
-  const apply = (values: RecipeFilterValues) => {
-    setPage(1);
-    void load(buildQuery({ ...values }));
-  };
+  useEffect(() => {
+    if (preferencesSettled) apply(initial);
+    // Solo cuando las restricciones terminan de llegar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preferencesSettled]);
 
   return (
     <>
@@ -36,7 +71,12 @@ export default function RecipesPage() {
         title="Recetas"
         description="Explora el catálogo y filtra por lo que necesitas"
       />
-      <RecipeFilters categories={categories} onApply={apply} />
+      <RecipeFilters
+        key={preferencesSettled ? 'listo' : 'esperando'}
+        categories={categories}
+        initial={initial}
+        onApply={apply}
+      />
       <DataState
         status={status}
         error={error}

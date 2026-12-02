@@ -32,9 +32,32 @@ async function post<T>(path: string, body?: unknown, token?: string) {
   return (await response.json()) as T;
 }
 
-export async function createUser(): Promise<Credentials> {
+async function patch(path: string, body: unknown, token: string) {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw new Error(`${path} respondió ${response.status}`);
+}
+
+// Por defecto la cuenta ya respondió la pregunta de restricciones alimentarias; así las pruebas
+// entran directo al inicio. Con `answered: false` queda como una cuenta recién creada.
+export async function createUser({
+  answered = true,
+}: { answered?: boolean } = {}): Promise<Credentials> {
   const user = newUser();
   await post('/auth/register', user);
+  if (answered) {
+    const { accessToken } = await post<{ accessToken: string }>(
+      '/auth/login',
+      user,
+    );
+    await patch('/users/me/preferences', {}, accessToken);
+  }
   return user;
 }
 

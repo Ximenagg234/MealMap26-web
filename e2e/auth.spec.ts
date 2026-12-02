@@ -18,6 +18,12 @@ test('un visitante crea su cuenta desde la bienvenida', async ({ page }) => {
   await page.getByLabel('Repite la contraseña').fill(user.password);
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
 
+  // La primera vez se preguntan las restricciones alimentarias
+  await expect(page).toHaveURL('/restricciones');
+  await page
+    .getByRole('button', { name: 'No tengo ninguna restricción' })
+    .click();
+
   await expectHome(page);
 });
 
