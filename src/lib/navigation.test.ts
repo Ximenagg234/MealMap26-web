@@ -8,6 +8,7 @@ describe('navegación por roles', () => {
       'Recetas',
       'Nevera',
       'Plan',
+      'Mercado',
       'Perfil',
     ]);
   });

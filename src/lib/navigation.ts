@@ -4,6 +4,7 @@ import {
   House,
   Refrigerator,
   Settings2,
+  ShoppingBasket,
   UserRound,
   UsersRound,
   type LucideIcon,
@@ -50,6 +51,13 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'Plan',
     description: 'Tu semana y la lista de compras',
     icon: CalendarDays,
+    roles: ['USER'],
+  },
+  {
+    href: '/mercado',
+    label: 'Mercado',
+    description: 'Elige recetas y arma tu lista de compras',
+    icon: ShoppingBasket,
     roles: ['USER'],
   },
   {
