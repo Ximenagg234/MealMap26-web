@@ -100,6 +100,25 @@ describe('ingredientVisual', () => {
     expect(ingredientEmoji(name)).toBe(emoji);
   });
 
+  it.each([
+    ['Albahaca', '🌿'],
+    ['Aceitunas', '🫒'],
+    ['Aceite de coco', '🥥'],
+    ['Agua', '💧'],
+    ['Chicharrón', '🥓'],
+    ['Caldo de pollo', '🍲'],
+    ['Azúcar morena', '🍬'],
+    ['Pimienta roja en hojuelas', '🌶️'],
+    ['Salsa negra', '🥫'],
+    ['Piñones', '🥜'],
+    ['Champiñones', '🍄'],
+    ['Repollo', '🥬'],
+    ['Coliflor', '🥦'],
+    ['Queso crema', '🧀'],
+  ])('%s usa el ícono más cercano: %s', (name, emoji) => {
+    expect(ingredientEmoji(name)).toBe(emoji);
+  });
+
   it('distingue nombres que se parecen', () => {
     expect(ingredientEmoji('Papaya')).toBe('🍈');
     expect(ingredientEmoji('Papa criolla')).toBe('🥔');
