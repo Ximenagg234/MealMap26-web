@@ -1,9 +1,8 @@
 'use client';
 
-import { Plus, ShoppingBasket, Trash2 } from 'lucide-react';
+import { Minus, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MeasureToggle } from '@/components/recipes/MeasureToggle';
-import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -17,6 +16,44 @@ import { useRecipesStore } from '@/stores/catalog-stores';
 import { errorMessage } from '@/stores/create-resource-store';
 import { useFridgeStore } from '@/stores/fridge-store';
 import { useMarketStore } from '@/stores/market-store';
+
+type CountProps = {
+  label: string;
+  value: number;
+  min: number;
+  onChange: (value: number) => void;
+};
+
+const countButton =
+  'grid size-11 place-items-center rounded-full border border-border bg-card disabled:opacity-40';
+
+function Count({ label, value, min, onChange }: CountProps) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-3">
+      <span className="min-w-20 font-semibold">{label}</span>
+      <button
+        type="button"
+        aria-label={`Menos ${label.toLowerCase()}`}
+        disabled={value <= min}
+        onClick={() => onChange(value - 1)}
+        className={countButton}
+      >
+        <Minus aria-hidden className="size-4" />
+      </button>
+      <span aria-live="polite" className="min-w-8 text-center font-bold">
+        {value}
+      </span>
+      <button
+        type="button"
+        aria-label={`Más ${label.toLowerCase()}`}
+        onClick={() => onChange(value + 1)}
+        className={countButton}
+      >
+        <Plus aria-hidden className="size-4" />
+      </button>
+    </div>
+  );
+}
 
 export default function MarketPage() {
   const market = useMarketStore();
@@ -51,6 +88,7 @@ export default function MarketPage() {
   const items = buildMarketList(
     market.picks,
     new Set(fridge.items.map((item) => item.ingredientId)),
+    { adults: market.adults, children: market.children },
   );
   const toBuy = items.filter((item) => !item.inFridge);
   const have = items.filter((item) => item.inFridge);
@@ -66,6 +104,27 @@ export default function MarketPage() {
         description="Elige lo que quieres cocinar y arma tu lista de compras, sin plan estricto"
       />
       {error && <Alert message={error} />}
+
+      <section aria-labelledby="comen" className="flex flex-col gap-3">
+        <h2 id="comen" className="text-lg font-semibold">
+          ¿Quiénes van a comer?
+        </h2>
+        <Count
+          label="Adultos"
+          value={market.adults}
+          min={1}
+          onChange={market.setAdults}
+        />
+        <Count
+          label="Niños"
+          value={market.children}
+          min={0}
+          onChange={market.setChildren}
+        />
+        <p className="text-sm text-muted">
+          Cada niño cuenta como media porción de adulto.
+        </p>
+      </section>
 
       <section aria-labelledby="elegidas" className="flex flex-col gap-3">
         <h2 id="elegidas" className="text-lg font-semibold">
@@ -110,12 +169,6 @@ export default function MarketPage() {
                 <span className="min-w-0 flex-1 font-semibold break-words">
                   {pick.name}
                 </span>
-                <ServingsStepper
-                  value={pick.servings}
-                  onChange={(servings) =>
-                    market.setServings(pick.recipeId, servings)
-                  }
-                />
                 <button
                   type="button"
                   aria-label={`Quitar ${pick.name} del mercado`}

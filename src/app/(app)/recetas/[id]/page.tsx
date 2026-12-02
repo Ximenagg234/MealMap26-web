@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Clock, Users } from 'lucide-react';
+import { ArrowLeft, Clock, ShoppingBasket, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -12,7 +12,8 @@ import { Alert } from '@/components/ui/Alert';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { type RecipeDetail } from '@/lib/catalog';
 import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
-import { authRequest } from '@/stores/auth-store';
+import { authRequest, useAuthStore } from '@/stores/auth-store';
+import { useMarketStore } from '@/stores/market-store';
 import { MAX_SERVINGS, scaleQuantity } from '@/lib/recipe-scaling';
 import { errorMessage } from '@/stores/create-resource-store';
 
@@ -23,6 +24,8 @@ export default function RecipeDetailPage() {
   // Hasta que la persona elija, se muestran las porciones con las que está escrita la receta
   const [chosenServings, setChosenServings] = useState<number | null>(null);
   const [measure, setMeasure] = useState<MeasureSystem>('g');
+  const isUser = useAuthStore((state) => state.user?.role === 'USER');
+  const market = useMarketStore();
 
   useEffect(() => {
     authRequest<RecipeDetail>(`/recipes/${id}`)
@@ -62,6 +65,25 @@ export default function RecipeDetailPage() {
             </span>
           </p>
           <DietBadges diet={recipe.diet} allergens={recipe.allergens} />
+          {isUser &&
+            (market.picks.some((pick) => pick.recipeId === recipe.id) ? (
+              <Link
+                href="/mercado"
+                className="flex min-h-11 items-center gap-2 self-start font-semibold text-focus"
+              >
+                <ShoppingBasket aria-hidden className="size-5" />
+                En tu mercado: ver la lista
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => market.add(recipe)}
+                className="flex min-h-11 items-center gap-2 self-start rounded-full bg-primary px-5 font-semibold text-on-primary"
+              >
+                <ShoppingBasket aria-hidden className="size-5" />
+                Agregar al mercado
+              </button>
+            ))}
           <section aria-labelledby="macros" className="flex flex-col gap-2">
             <h2 id="macros" className="font-semibold">
               Macros por porción

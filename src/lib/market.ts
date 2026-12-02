@@ -5,7 +5,6 @@ export type MarketPick = {
   recipeId: string;
   name: string;
   servingSize: number;
-  servings: number;
   ingredients: RecipeLine[];
 };
 
@@ -24,22 +23,30 @@ export function toPick(recipe: RecipeDetail): MarketPick {
     recipeId: recipe.id,
     name: recipe.name,
     servingSize: recipe.servingSize,
-    servings: recipe.servingSize,
     ingredients: recipe.ingredients,
   };
 }
 
-// Suma lo que pide cada receta, escalado a las porciones elegidas; un ingrediente en la misma
+// Un niño come la mitad que un adulto
+export const CHILD_PORTION = 0.5;
+
+export type Diners = { adults: number; children: number };
+
+export const portionsOf = ({ adults, children }: Diners) =>
+  adults + children * CHILD_PORTION;
+
+// Suma lo que pide cada receta, escalado a quienes van a comer; un ingrediente en la misma
 // unidad es una sola línea. Lo que ya está en la nevera se marca para mostrarlo aparte.
 export function buildMarketList(
   picks: MarketPick[],
   fridgeIds: ReadonlySet<string>,
+  diners: Diners,
 ): MarketItem[] {
   const lines = new Map<string, MarketItem>();
   for (const pick of picks) {
     for (const line of pick.ingredients) {
       const key = `${line.ingredientId}:${line.unit}`;
-      const amount = (line.quantity * pick.servings) / pick.servingSize;
+      const amount = (line.quantity * portionsOf(diners)) / pick.servingSize;
       const current = lines.get(key);
       if (current) {
         current.quantity += amount;

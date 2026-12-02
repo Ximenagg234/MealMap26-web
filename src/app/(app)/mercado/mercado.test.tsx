@@ -50,7 +50,9 @@ describe('mercado', () => {
     expect(screen.getByText('Ya los tienes en la nevera')).toBeVisible();
     expect(screen.getByText(chicken.name)).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'Más porciones' }));
+    await user.click(screen.getByRole('button', { name: 'Más niños' }));
+    await user.click(screen.getByRole('button', { name: 'Más adultos' }));
+    await user.click(screen.getByRole('button', { name: 'Menos niños' }));
     await user.click(screen.getByRole('button', { name: 'Tazas' }));
     const row = screen.getByRole('checkbox');
     await user.click(row);

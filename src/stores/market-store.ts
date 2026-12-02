@@ -2,18 +2,22 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { RecipeDetail } from '@/lib/catalog';
 import { toPick, type MarketPick } from '@/lib/market';
-import { MAX_SERVINGS, MIN_SERVINGS } from '@/lib/recipe-scaling';
 
 type MarketState = {
   picks: MarketPick[];
+  adults: number;
+  children: number;
   // Líneas ya compradas, por ingrediente y unidad
   bought: string[];
   add: (recipe: RecipeDetail) => void;
   remove: (recipeId: string) => void;
-  setServings: (recipeId: string, servings: number) => void;
+  setAdults: (adults: number) => void;
+  setChildren: (children: number) => void;
   toggleBought: (key: string) => void;
   clear: () => void;
 };
+
+const MAX_DINERS = 20;
 
 export const MARKET_STORAGE_KEY = 'mealmap-market';
 
@@ -23,6 +27,8 @@ export const useMarketStore = create<MarketState>()(
   persist(
     (set) => ({
       picks: [],
+      adults: 2,
+      children: 0,
       bought: [],
 
       add: (recipe) =>
@@ -37,20 +43,11 @@ export const useMarketStore = create<MarketState>()(
           picks: state.picks.filter((pick) => pick.recipeId !== recipeId),
         })),
 
-      setServings: (recipeId, servings) =>
-        set((state) => ({
-          picks: state.picks.map((pick) =>
-            pick.recipeId === recipeId
-              ? {
-                  ...pick,
-                  servings: Math.min(
-                    MAX_SERVINGS,
-                    Math.max(MIN_SERVINGS, servings),
-                  ),
-                }
-              : pick,
-          ),
-        })),
+      setAdults: (adults) =>
+        set({ adults: Math.min(MAX_DINERS, Math.max(1, adults)) }),
+
+      setChildren: (children) =>
+        set({ children: Math.min(MAX_DINERS, Math.max(0, children)) }),
 
       toggleBought: (key) =>
         set((state) => ({
@@ -59,7 +56,7 @@ export const useMarketStore = create<MarketState>()(
             : [...state.bought, key],
         })),
 
-      clear: () => set({ picks: [], bought: [] }),
+      clear: () => set({ picks: [], bought: [], adults: 2, children: 0 }),
     }),
     { name: MARKET_STORAGE_KEY },
   ),

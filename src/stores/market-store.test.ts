@@ -12,16 +12,18 @@ describe('market-store', () => {
     expect(useMarketStore.getState().picks).toHaveLength(1);
   });
 
-  it('limita las porciones y quita la receta', () => {
-    const { add, setServings, remove } = useMarketStore.getState();
+  it('limita adultos y niños y quita la receta', () => {
+    const { add, setAdults, setChildren, remove } = useMarketStore.getState();
     add(recipeDetail);
 
-    setServings(recipeDetail.id, 99);
-    expect(useMarketStore.getState().picks[0].servings).toBe(12);
-    setServings(recipeDetail.id, 0);
-    expect(useMarketStore.getState().picks[0].servings).toBe(1);
-    setServings('otra', 5);
-    expect(useMarketStore.getState().picks[0].servings).toBe(1);
+    setAdults(99);
+    expect(useMarketStore.getState().adults).toBe(20);
+    setAdults(0);
+    expect(useMarketStore.getState().adults).toBe(1);
+    setChildren(99);
+    expect(useMarketStore.getState().children).toBe(20);
+    setChildren(-1);
+    expect(useMarketStore.getState().children).toBe(0);
 
     remove(recipeDetail.id);
     expect(useMarketStore.getState().picks).toEqual([]);

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { category, makeRecipe, recipeDetail } from '@/test/fixtures';
 import { jsonResponse, routeFetch, signIn } from '@/test/helpers';
 import { EMPTY_PREFERENCES } from '@/lib/preferences';
+import { useMarketStore } from '@/stores/market-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import RecipesPage from './page';
 import RecipeDetailPage from './[id]/page';
@@ -402,5 +403,33 @@ describe('detalle de una receta', () => {
     render(<RecipeDetailPage />);
 
     expect(screen.getByRole('status')).toHaveTextContent('Cargando');
+  });
+
+  it('agrega la receta al mercado y después ofrece verlo', async () => {
+    useMarketStore.getState().clear();
+    routeFetch({ 'GET /recipes/rec-1': jsonResponse(recipeDetail) });
+    const user = userEvent.setup();
+    render(<RecipeDetailPage />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Agregar al mercado' }),
+    );
+
+    expect(screen.getByRole('link', { name: /En tu mercado/ })).toHaveAttribute(
+      'href',
+      '/mercado',
+    );
+    useMarketStore.getState().clear();
+  });
+
+  it('el administrador no ve el botón del mercado', async () => {
+    signIn('ADMIN');
+    routeFetch({ 'GET /recipes/rec-1': jsonResponse(recipeDetail) });
+    render(<RecipeDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Pollo con arroz' });
+    expect(
+      screen.queryByRole('button', { name: 'Agregar al mercado' }),
+    ).toBeNull();
   });
 });
