@@ -50,7 +50,7 @@ Para entrar como administrador usa las credenciales del seed de la API (`ADMIN_E
 - `src/stores/create-resource-store.ts` crea un store de Zustand por recurso (categorías, ingredientes, recetas) con la lista, el estado de carga (`idle`, `loading`, `ready`, `error`) y las acciones `load`, `create`, `update` y `remove`. Tras cada cambio vuelve a pedir la lista con el mismo filtro. Los stores están en `src/stores/catalog-stores.ts`.
 - `src/stores/fridge-store.ts` guarda la nevera y las sugerencias.
 - Las peticiones salen con `authRequest`, así que llevan el token y cierran la sesión si la API responde 401.
-- La API devuelve los listados completos, así que la paginación se hace en el cliente con `usePagination` (`src/lib/pagination.ts`, 6 por página).
+- La API devuelve los listados completos, así que la paginación se hace en el cliente con `usePagination` (`src/lib/pagination.ts`, 6 por página y 12 en la lista de recetas).
 - Cada lista usa `DataState` para mostrar los estados de carga, error con reintento, vacío y con datos.
 
 ## Plan, metas y usuarios
@@ -74,6 +74,19 @@ Para probar la asignación de roles: crea una cuenta, entra como administrador, 
 - `src/stores/shopping-list-store.ts`: la lista de compras, con la misma regla para el 404. `toggleBought` marca una línea (ingrediente y unidad) de forma optimista, la guarda con `PATCH /meal-plan/shopping-list/bought` y, si falla, la revierte y guarda el error en `toggleError`.
 - `src/stores/users-store.ts`: las cuentas y el cambio de rol, que reemplaza solo la cuenta modificada con la respuesta de la API.
 - Todos olvidan sus datos al volver a cargar, para no mostrar los de otra cuenta mientras llegan los nuevos, y piden con `authRequest`.
+
+## Restricciones alimentarias
+
+| Pantalla | Cómo probarla |
+|---|---|
+| `/restricciones` (`USER`) | La primera vez que una persona entra se le pregunta si sigue una dieta (sin restricción, vegetariana o vegana) y qué alérgenos evita (gluten, lactosa, huevo, frutos secos, maní, soya, pescado, mariscos y ajonjolí), con tarjetas que se tocan. También puede decir que no tiene ninguna restricción. |
+| `/perfil` | La tarjeta "Mis restricciones alimentarias" muestra lo guardado y permite cambiarlo cuando quiera. |
+| `/recetas` | La lista se abre con las restricciones guardadas ya aplicadas y se puede ajustar con los filtros de dieta y de "sin estos alérgenos". Cada receta muestra su etiqueta (Vegana o Vegetariana) y "Contiene: …". |
+| `/admin/catalogo` (`ADMIN`) | En el formulario de ingredientes se elige su dieta y los alérgenos que contiene. |
+
+Las restricciones guardadas también se aplican en la API: el plan semanal solo usa recetas que las respetan y las sugerencias de la nevera dejan fuera las que no. Los datos de dieta y alérgenos son aproximados: hay que revisar siempre la etiqueta del producto.
+
+`PreferencesGate` (en el layout de las pantallas privadas) consulta las restricciones al entrar y envía a `/restricciones` a quien aún no ha respondido; el administrador no las necesita. El estado vive en `src/stores/preferences-store.ts`.
 
 ## Instalar como aplicación (PWA)
 
