@@ -26,6 +26,7 @@ export const chicken: Ingredient = {
   carbsPer100g: 0,
   fatPer100g: 3.6,
   gramsPerUnit: null,
+  gramsPerCup: null,
   type: 'PROTEIN',
   diet: 'OMNIVORE',
   allergens: [],
@@ -67,8 +68,20 @@ export const recipeDetail: RecipeDetail = {
     description: 'Clásico y sencillo',
   }),
   ingredients: [
-    { ingredientId: chicken.id, name: chicken.name, quantity: 400, unit: 'g' },
-    { ingredientId: rice.id, name: rice.name, quantity: 2, unit: 'unidad' },
+    {
+      ingredientId: chicken.id,
+      name: chicken.name,
+      quantity: 400,
+      unit: 'g',
+      gramsPerCup: null,
+    },
+    {
+      ingredientId: rice.id,
+      name: rice.name,
+      quantity: 2,
+      unit: 'unidad',
+      gramsPerCup: 190,
+    },
   ],
 };
 

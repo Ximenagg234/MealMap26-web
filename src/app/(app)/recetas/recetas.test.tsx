@@ -256,6 +256,84 @@ describe('detalle de una receta', () => {
     ).toHaveAttribute('href', '/recetas');
   });
 
+  it('permite ver los ingredientes en tazas según el peso de cada uno', async () => {
+    const detail = {
+      ...recipeDetail,
+      servingSize: 2,
+      ingredients: [
+        {
+          ingredientId: 'a',
+          name: 'Harina de trigo',
+          quantity: 240,
+          unit: 'g' as const,
+          gramsPerCup: 120,
+        },
+        {
+          ingredientId: 'b',
+          name: 'Arroz blanco',
+          quantity: 190,
+          unit: 'g' as const,
+          gramsPerCup: 190,
+        },
+        {
+          ingredientId: 'c',
+          name: 'Leche',
+          quantity: 120,
+          unit: 'ml' as const,
+          gramsPerCup: 245,
+        },
+        {
+          ingredientId: 'd',
+          name: 'Pechuga de pollo',
+          quantity: 400,
+          unit: 'g' as const,
+          gramsPerCup: null,
+        },
+        {
+          ingredientId: 'e',
+          name: 'Huevo',
+          quantity: 2,
+          unit: 'unidad' as const,
+          gramsPerCup: null,
+        },
+      ],
+    };
+    routeFetch({ 'GET /recipes/rec-1': jsonResponse(detail) });
+    const user = userEvent.setup();
+    render(<RecipeDetailPage />);
+    await screen.findByRole('heading', { name: 'Pollo con arroz' });
+    const lines = () =>
+      within(screen.getByRole('region', { name: 'Ingredientes' })).getAllByRole(
+        'listitem',
+      );
+
+    // Empieza en gramos
+    expect(lines()[0]).toHaveTextContent('240 g');
+    expect(screen.getByRole('button', { name: 'Gramos' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.queryByText(/Tazas de 240 ml/)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Tazas' }));
+
+    // Cada ingrediente pesa distinto: 240 g de harina son 2 tazas; 190 g de arroz, 1 taza
+    expect(lines()[0]).toHaveTextContent('2 tazas');
+    expect(lines()[1]).toHaveTextContent('1 taza');
+    expect(lines()[2]).toHaveTextContent('½ taza');
+    // Lo que no se mide en tazas queda como estaba
+    expect(lines()[3]).toHaveTextContent('400 g');
+    expect(lines()[4]).toHaveTextContent('2 unidad');
+    expect(screen.getByText(/Tazas de 240 ml/)).toBeVisible();
+
+    // Al cambiar las porciones también se recalculan las tazas
+    await user.click(screen.getByRole('button', { name: 'Más porciones' }));
+    expect(lines()[0]).toHaveTextContent('3 tazas');
+
+    await user.click(screen.getByRole('button', { name: 'Gramos' }));
+    expect(lines()[0]).toHaveTextContent('360 g');
+  });
+
   it('escala las cantidades al cambiar las porciones y los macros no cambian', async () => {
     routeFetch({ 'GET /recipes/rec-1': jsonResponse(recipeDetail) });
     render(<RecipeDetailPage />);

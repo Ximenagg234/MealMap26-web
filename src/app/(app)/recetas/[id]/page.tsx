@@ -6,10 +6,12 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DietBadges } from '@/components/recipes/DietBadges';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
+import { MeasureToggle } from '@/components/recipes/MeasureToggle';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Alert } from '@/components/ui/Alert';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { formatNumber, type RecipeDetail } from '@/lib/catalog';
+import { type RecipeDetail } from '@/lib/catalog';
+import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
 import { authRequest } from '@/stores/auth-store';
 import { MAX_SERVINGS, scaleQuantity } from '@/lib/recipe-scaling';
 import { errorMessage } from '@/stores/create-resource-store';
@@ -20,6 +22,7 @@ export default function RecipeDetailPage() {
   const [error, setError] = useState<string | null>(null);
   // Hasta que la persona elija, se muestran las porciones con las que está escrita la receta
   const [chosenServings, setChosenServings] = useState<number | null>(null);
+  const [measure, setMeasure] = useState<MeasureSystem>('g');
 
   useEffect(() => {
     authRequest<RecipeDetail>(`/recipes/${id}`)
@@ -80,6 +83,14 @@ export default function RecipeDetailPage() {
                 onChange={setChosenServings}
               />
             </div>
+            <MeasureToggle value={measure} onChange={setMeasure} />
+            {measure === 'tazas' && (
+              <p className="text-sm text-muted">
+                Tazas de 240 ml. Cada ingrediente pesa distinto: una taza de
+                arroz no es una taza de harina. Lo que no se mide en tazas
+                (carnes, huevos, panes) sigue en gramos o unidades.
+              </p>
+            )}
             <ul className="divide-y divide-border rounded-card bg-card px-4 shadow-soft">
               {recipe.ingredients.map((line) => (
                 <li
@@ -88,15 +99,18 @@ export default function RecipeDetailPage() {
                 >
                   <span>{line.name}</span>
                   <span className="font-semibold text-focus tabular-nums">
-                    {formatNumber(
+                    {formatLineAmount(
+                      (line.quantity * servings) / recipe.servingSize,
+                      line.unit,
+                      line.gramsPerCup,
+                      measure,
                       scaleQuantity(
                         line.quantity,
                         line.unit,
                         recipe.servingSize,
                         servings,
                       ),
-                    )}{' '}
-                    {line.unit}
+                    )}
                   </span>
                 </li>
               ))}

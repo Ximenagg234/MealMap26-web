@@ -287,10 +287,53 @@ describe('catálogo: ingredientes', () => {
       carbsPer100g: 64.2,
       fatPer100g: 6.1,
       gramsPerUnit: null,
+      gramsPerCup: null,
       type: 'FRESH',
       diet: 'OMNIVORE',
       allergens: [],
     });
+  });
+
+  it('envía el peso de una taza del ingrediente', async () => {
+    const fetchMock = routeFetch({
+      ...lists,
+      'POST /ingredients': jsonResponse({ ...chicken, id: 'n' }, 201),
+    });
+    const user = userEvent.setup();
+    await openIngredients();
+
+    await user.click(screen.getByRole('button', { name: 'Nuevo ingrediente' }));
+    await user.type(screen.getByLabelText('Nombre'), 'Harina de coco');
+    await user.type(screen.getByLabelText('Calorías por 100 g (kcal)'), '350');
+    await user.type(screen.getByLabelText('Proteína por 100 g (g)'), '18');
+    await user.type(screen.getByLabelText('Carbohidratos por 100 g (g)'), '60');
+    await user.type(screen.getByLabelText('Grasas por 100 g (g)'), '9');
+    await user.type(
+      screen.getByLabelText('Peso de una taza de 240 ml (g), opcional'),
+      '112',
+    );
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('El ingrediente se creó')).toBeVisible();
+    expect(body(fetchMock, 'POST')).toMatchObject({ gramsPerCup: 112 });
+  });
+
+  it('rechaza un peso por taza fuera de rango', async () => {
+    const fetchMock = routeFetch(lists);
+    const user = userEvent.setup();
+    await openIngredients();
+
+    await user.click(screen.getByRole('button', { name: 'Nuevo ingrediente' }));
+    await user.type(
+      screen.getByLabelText('Peso de una taza de 240 ml (g), opcional'),
+      '900',
+    );
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('Máximo 600')).toBeVisible();
+    expect(
+      fetchMock.mock.calls.some(([, init]) => init?.method === 'POST'),
+    ).toBe(false);
   });
 
   it('envía la dieta y los alérgenos del ingrediente', async () => {

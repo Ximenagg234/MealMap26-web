@@ -41,6 +41,11 @@ const schema = z.object({
     .positive('Debe ser mayor que 0')
     .max(5000, 'Máximo 5000')
     .nullable(),
+  gramsPerCup: z
+    .number({ error: numberError })
+    .positive('Debe ser mayor que 0')
+    .max(600, 'Máximo 600')
+    .nullable(),
 });
 
 type Values = z.infer<typeof schema>;
@@ -67,6 +72,7 @@ export function IngredientForm({
       carbsPer100g: item?.carbsPer100g,
       fatPer100g: item?.fatPer100g,
       gramsPerUnit: item?.gramsPerUnit ?? null,
+      gramsPerCup: item?.gramsPerCup ?? null,
       // Igual que la API, un ingrediente nuevo va a la despensa
       type: item?.type ?? 'PANTRY',
       // Sin saber, no se supone apto para nadie (igual que la API)
@@ -165,6 +171,13 @@ export function IngredientForm({
         step="any"
         error={errors.gramsPerUnit?.message}
         {...register('gramsPerUnit', { setValueAs: optionalNumber })}
+      />
+      <TextField
+        label="Peso de una taza de 240 ml (g), opcional"
+        type="number"
+        step="any"
+        error={errors.gramsPerCup?.message}
+        {...register('gramsPerCup', { setValueAs: optionalNumber })}
       />
       <FormFooter
         serverError={serverError}

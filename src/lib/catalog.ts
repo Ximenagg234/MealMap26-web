@@ -76,6 +76,8 @@ export type Ingredient = {
   carbsPer100g: number;
   fatPer100g: number;
   gramsPerUnit: number | null;
+  // Peso de una taza (240 ml) en gramos; null si no se mide en tazas
+  gramsPerCup: number | null;
   type: IngredientType;
   diet: Diet;
   allergens: Allergen[];
@@ -105,6 +107,7 @@ export type RecipeLine = {
   name: string;
   quantity: number;
   unit: Unit;
+  gramsPerCup: number | null;
 };
 
 export type RecipeDetail = RecipeSummary & { ingredients: RecipeLine[] };
