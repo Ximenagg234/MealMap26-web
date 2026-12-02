@@ -92,6 +92,7 @@ export type Macros = {
 };
 
 export type RecipeSummary = Macros & {
+  imageUrl?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -118,6 +119,7 @@ export type RecipeDetail = RecipeSummary & {
 
 // Lo que se envía al crear o editar: los macros los calcula el servidor
 export type RecipeInput = {
+  imageUrl?: string | null;
   name: string;
   description: string | null;
   instructions: string | null;

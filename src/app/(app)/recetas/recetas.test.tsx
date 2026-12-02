@@ -264,6 +264,22 @@ describe('detalle de una receta', () => {
     ]);
   });
 
+  it('muestra la foto de la receta', async () => {
+    routeFetch({
+      'GET /recipes/rec-1': jsonResponse({
+        ...recipeDetail,
+        imageUrl: 'https://ejemplo.test/plato.jpg',
+      }),
+    });
+    const { container } = render(<RecipeDetailPage />);
+
+    await screen.findByRole('heading', { name: 'Pollo con arroz' });
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://ejemplo.test/plato.jpg',
+    );
+  });
+
   it('sin paso a paso no muestra la sección de preparación', async () => {
     routeFetch({
       'GET /recipes/rec-1': jsonResponse({

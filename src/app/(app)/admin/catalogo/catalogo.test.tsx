@@ -496,6 +496,7 @@ describe('catálogo: recetas', () => {
     expect(await screen.findByText('La receta se creó')).toBeVisible();
     expect(body(fetchMock, 'POST')).toEqual({
       name: 'Bowl de pollo',
+      imageUrl: null,
       description: null,
       instructions: null,
       prepTimeMinutes: 25,

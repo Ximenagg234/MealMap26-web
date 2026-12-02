@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
 import type { RecipeSummary } from '@/lib/catalog';
+import { FoodImage } from '@/components/ui/FoodImage';
 import { DietBadges } from './DietBadges';
 import { MacroBadges } from './MacroBadges';
 
@@ -11,6 +12,7 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
         href={`/recetas/${recipe.id}`}
         className="flex h-full flex-col gap-3 rounded-card bg-card p-4 shadow-soft transition duration-200 hover:bg-soft"
       >
+        <FoodImage url={recipe.imageUrl} className="h-40 w-full rounded-card" />
         <span className="text-sm font-semibold text-muted">
           {recipe.category.name}
         </span>

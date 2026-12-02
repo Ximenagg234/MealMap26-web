@@ -22,6 +22,7 @@ import {
 } from '@/stores/catalog-stores';
 import { authRequest } from '@/stores/auth-store';
 import { errorMessage } from '@/stores/create-resource-store';
+import { IMAGE_URL_PATTERN } from '@/lib/images';
 import type { FormProps } from './CrudPanel';
 import { FormFooter, numberError, useFormSubmit } from './form-parts';
 
@@ -42,6 +43,11 @@ const schema = z.object({
     .max(120, 'Usa máximo 120 caracteres'),
   description: z.string().trim().max(1000, 'Usa máximo 1000 caracteres'),
   instructions: z.string().trim().max(8000, 'Usa máximo 8000 caracteres'),
+  imageUrl: z
+    .string()
+    .trim()
+    .max(1000, 'Usa máximo 1000 caracteres')
+    .regex(IMAGE_URL_PATTERN, 'Debe empezar por https://'),
   prepTimeMinutes: z
     .number({ error: numberError })
     .int('Usa un número entero')
@@ -69,6 +75,7 @@ const toInput = (values: Values): RecipeInput => ({
   ...values,
   description: values.description || null,
   instructions: values.instructions || null,
+  imageUrl: values.imageUrl || null,
 });
 
 const emptyLine = { ingredientId: '', quantity: 100, unit: 'g' as Unit };
@@ -96,6 +103,7 @@ export function RecipeForm({
       name: item?.name ?? '',
       description: item?.description ?? '',
       instructions: '',
+      imageUrl: item?.imageUrl ?? '',
       prepTimeMinutes: item?.prepTimeMinutes,
       servingSize: item?.servingSize,
       categoryId: item?.category.id ?? '',
@@ -151,6 +159,12 @@ export function RecipeForm({
         label="Descripción, opcional"
         error={errors.description?.message}
         {...register('description')}
+      />
+      <TextField
+        label="Foto (dirección https), opcional"
+        type="url"
+        error={errors.imageUrl?.message}
+        {...register('imageUrl')}
       />
       <div className="flex flex-col gap-2">
         <label htmlFor="instructions" className="text-sm font-semibold">

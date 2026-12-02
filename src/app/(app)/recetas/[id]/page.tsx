@@ -9,6 +9,7 @@ import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { MeasureToggle } from '@/components/recipes/MeasureToggle';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Alert } from '@/components/ui/Alert';
+import { FoodImage } from '@/components/ui/FoodImage';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { type RecipeDetail } from '@/lib/catalog';
 import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
@@ -52,6 +53,10 @@ export default function RecipeDetailPage() {
           <PageHeader
             title={recipe.name}
             description={recipe.description ?? undefined}
+          />
+          <FoodImage
+            url={recipe.imageUrl}
+            className="h-56 w-full rounded-card"
           />
           <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <span>{recipe.category.name}</span>
