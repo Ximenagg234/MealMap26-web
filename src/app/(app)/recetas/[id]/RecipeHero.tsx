@@ -4,9 +4,11 @@ import { RecipeName } from '@/components/recipes/RecipeName';
 import { FoodImage } from '@/components/ui/FoodImage';
 import { formatNumber, type RecipeDetail } from '@/lib/catalog';
 import { dishEmoji } from '@/lib/dish-visuals';
+import { commonsPage } from '@/lib/images';
 
 // La portada ocupa todo el ancho y se funde con el fondo oscuro donde va el nombre
 export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
+  const credit = commonsPage(recipe.imageUrl ?? '');
   const stats = [
     [`${recipe.prepTimeMinutes} min`, 'Tiempo'],
     [formatNumber(Math.round(recipe.calories)), 'kcal'],
@@ -62,6 +64,16 @@ export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
             </div>
           ))}
         </dl>
+        {credit && (
+          <a
+            href={credit}
+            target="_blank"
+            rel="noreferrer"
+            className="self-end text-xs text-muted underline"
+          >
+            Foto: Wikimedia Commons
+          </a>
+        )}
       </div>
     </header>
   );

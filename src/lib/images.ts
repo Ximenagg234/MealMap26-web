@@ -18,3 +18,12 @@ export async function toUploadableJpeg(file: Blob): Promise<string> {
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
 }
+
+// Las fotos de Wikimedia Commons piden crédito: devuelve la página con autoría y licencia
+export function commonsPage(url: string): string | null {
+  const file =
+    /wikimedia\.org\/wikipedia\/commons\/thumb\/\w\/\w\w\/([^/]+)\//.exec(
+      url,
+    )?.[1];
+  return file ? `https://commons.wikimedia.org/wiki/File:${file}` : null;
+}

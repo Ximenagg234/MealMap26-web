@@ -348,6 +348,24 @@ describe('detalle de una receta', () => {
     expect(screen.getByText('Contiene: Huevo, Gluten')).toBeVisible();
   });
 
+  it('da crédito a las fotos de Wikimedia Commons', async () => {
+    routeFetch({
+      'GET /recipes/rec-1': jsonResponse({
+        ...recipeDetail,
+        imageUrl:
+          'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Plato.jpg/960px-Plato.jpg',
+      }),
+    });
+    render(<RecipeDetailPage />);
+
+    expect(
+      await screen.findByRole('link', { name: 'Foto: Wikimedia Commons' }),
+    ).toHaveAttribute(
+      'href',
+      'https://commons.wikimedia.org/wiki/File:Plato.jpg',
+    );
+  });
+
   it('sin paso a paso no muestra la sección de preparación', async () => {
     routeFetch({
       'GET /recipes/rec-1': jsonResponse({
