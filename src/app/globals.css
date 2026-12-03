@@ -32,6 +32,7 @@
   --on-accent: var(--ink-900);
   --soft: var(--brand-lime-100);
   --focus: var(--matcha-700);
+  --doodle: var(--brand-lime-500);
   --danger: #b4232a;
 
   /* Un color por macro, el mismo en toda la aplicación */
@@ -53,6 +54,7 @@
     --border: #6f7263;
     --soft: #2f3823;
     --focus: var(--brand-lime-500);
+    --doodle: var(--matcha-700);
     --danger: #ff8a8e;
     --macro-protein: #e8789f;
     --macro-fat: var(--brand-lime-300);
@@ -71,6 +73,7 @@
   --border: #6f7263;
   --soft: #2f3823;
   --focus: var(--brand-lime-500);
+  --doodle: var(--matcha-700);
   --danger: #ff8a8e;
   --macro-protein: #e8789f;
   --macro-fat: var(--brand-lime-300);
@@ -90,6 +93,7 @@
   --color-brand: var(--matcha-700);
   --color-on-brand: var(--surface-50);
   --color-focus: var(--focus);
+  --color-doodle: var(--doodle);
   --color-danger: var(--danger);
   --color-macro-protein: var(--macro-protein);
   --color-macro-carbs: var(--macro-carbs);

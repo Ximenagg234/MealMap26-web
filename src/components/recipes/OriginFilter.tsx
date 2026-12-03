@@ -1,11 +1,7 @@
-import { HOUSE_ORIGIN } from '@/lib/recipe-origin';
+import { OriginDoodle } from './OriginDoodle';
 
-const EMOJIS: Record<string, string> = {
-  Ego: '👩‍🍳',
-  Yen: '📱',
-  'Mis notas': '📝',
-  [HOUSE_ORIGIN]: '🏠',
-};
+// Cada dibujo va un poco torcido, como las letras del nombre
+const TILT = ['-rotate-8', 'rotate-6', '-rotate-4', 'rotate-8'];
 
 type Props = {
   origins: [string, number][];
@@ -31,7 +27,7 @@ export function OriginFilter({ origins, value, onChange }: Props) {
         ¿De dónde vienen?
       </h2>
       <div className="flex gap-2 overflow-x-auto pb-1">
-        {options.map(([origin, label, count]) => (
+        {options.map(([origin, label, count], index) => (
           <button
             key={label}
             type="button"
@@ -43,10 +39,11 @@ export function OriginFilter({ origins, value, onChange }: Props) {
                 : 'border-transparent bg-card shadow-soft hover:bg-soft'
             }`}
           >
-            <span aria-hidden className="text-2xl leading-none">
-              {origin === null ? '🍽️' : (EMOJIS[origin] ?? '✨')}
-            </span>
-            <span className="text-sm font-semibold whitespace-nowrap">
+            <OriginDoodle
+              origin={origin}
+              className={`size-10 ${TILT[index % TILT.length]}`}
+            />
+            <span className="font-logo text-base whitespace-nowrap">
               {label}
             </span>
             <span className="text-xs text-muted tabular-nums">{count}</span>

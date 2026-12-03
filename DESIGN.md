@@ -61,6 +61,8 @@ Reglas:
 El nombre es **Antojo**, en letras gorditas apiladas (Sniglet 800), cada una un poco inclinada.
 Al abrir la aplicación saltan una por una sobre matcha; con movimiento reducido no hay portada.
 La barra inferior flota, redondeada y translúcida, con la sección activa en una píldora lima.
+Los dibujos propios (por ahora, las tarjetas de procedencia de las recetas) van en trazo matcha
+grueso con una mancha lima corrida, un poco torcidos, y sus rótulos en Sniglet 400.
 
 ### 3.2 Tipografía
 

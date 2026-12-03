@@ -15,11 +15,11 @@ const fraunces = Fraunces({
   style: ['normal', 'italic'],
 });
 
-// Solo para el nombre
+// Para el nombre y los rótulos que acompañan a los dibujos
 const sniglet = Sniglet({
   variable: '--font-sniglet',
   subsets: ['latin'],
-  weight: '800',
+  weight: ['400', '800'],
 });
 
 export const metadata: Metadata = {
