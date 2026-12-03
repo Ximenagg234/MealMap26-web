@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { AuthCard } from '@/components/auth/AuthCard';
 import { LoginForm } from './LoginForm';
 
-export const metadata: Metadata = { title: 'Iniciar sesión | MealMap' };
+export const metadata: Metadata = { title: 'Iniciar sesión | Antojo' };
 
 export default function LoginPage() {
   return (

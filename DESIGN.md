@@ -31,33 +31,36 @@
 
 ## 3. Tokens
 
-### 3.1 Color (propuesta; ajustar al ver el producto final)
+### 3.1 Color: crema y matcha
+
+La comida es la protagonista, así que el fondo es crema, la marca es matcha y el lima queda
+como acento. Los valores viven en `src/app/globals.css`.
 
 ```
---brand-lime-500:   #A8E05A   /* acento principal, activo, progreso */
---brand-lime-300:   #CFF08F   /* tarjetas suaves, fondos de chip activo */
---brand-lime-100:   #EEF8DA   /* fondos de sección */
---brand-lime-700:   #5E8F1E   /* texto/ícono sobre lima claro (contraste) */
-
---accent-berry-700: #7A0F3F   /* tarjetas destacadas (comida del día), CTA secundario */
---accent-amber-500: #F5B301   /* estrellas, valoraciones */
---accent-red-500:   #E5484D   /* favorito (corazón), alertas, exclusiones */
-
---ink-900:          #14181B   /* texto principal, fondos oscuros */
---ink-700:          #2B3135   /* superficies oscuras (hero, detalle) */
---ink-500:          #5B656B   /* texto secundario */
---ink-300:          #A9B1B6   /* placeholders, deshabilitado */
---surface-0:        #FFFFFF   /* tarjetas */
---surface-50:       #F7F9F4   /* fondo de app (blanco verdoso) */
---surface-200:      #E6EBE1   /* bordes, divisores, anillos vacíos */
+--matcha-700:      #3F6B4F   /* marca, botones principales, foco, portada */
+--brand-lime-500:  #D6F29A   /* acento: sección activa, botones sobre fondo oscuro */
+--brand-lime-100:  #EFF7E4   /* fondos suaves y seleccionados */
+--tangerine-500:   #F28C48   /* llamado a cocinar y anillos destacados */
+--surface-50:      #FBF6EE   /* fondo de app (crema) */
+--surface-0:       #FFFFFF   /* tarjetas */
+--surface-200:     #EDE5D8   /* bordes y divisores */
+--ink-900:         #26261F   /* texto principal */
+--ink-500:         #6B675D   /* texto secundario */
+--night-900:       #11120E   /* fondo del modo oscuro y de las vistas con foto */
+--night-700:       #24261E   /* tarjetas sobre fondo oscuro */
 ```
 
 Reglas:
-- Fondo de app `surface-50`; tarjetas `surface-0`; hero/detalle oscuros `ink-700` → `ink-900`.
-- Texto sobre lima: usar `ink-900` o `brand-lime-700`, nunca blanco.
+- Texto sobre matcha: blanco o crema. Sobre lima o mandarina: `ink-900`.
+- En oscuro, el color principal pasa a ser el lima.
 - Rojo SOLO para favorito, error y alérgenos/exclusiones.
 - Cumplir contraste WCAG AA (4.5:1 texto, 3:1 elementos grandes/íconos).
-- Implementar modo oscuro con los mismos tokens semánticos (`--bg`, `--card`, `--text`, `--muted`, `--primary`), no con colores duplicados por componente.
+
+### 3.1.1 Marca
+
+El nombre es **Antojo**, en letras gorditas apiladas (Sniglet 800), cada una un poco inclinada.
+Al abrir la aplicación saltan una por una sobre matcha; con movimiento reducido no hay portada.
+La barra inferior flota, redondeada y translúcida, con la sección activa en una píldora lima.
 
 ### 3.2 Tipografía
 

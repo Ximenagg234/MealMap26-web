@@ -4,6 +4,7 @@ import RootLayout, { metadata, viewport } from './layout';
 
 vi.mock('next/font/google', () => ({
   Fraunces: () => ({ variable: 'font-display' }),
+  Sniglet: () => ({ variable: 'font-logo' }),
   Plus_Jakarta_Sans: () => ({ variable: 'font-body' }),
 }));
 
@@ -14,12 +15,12 @@ describe('RootLayout', () => {
     );
 
     expect(html).toContain('lang="es"');
-    expect(html).toContain('class="font-body font-display"');
+    expect(html).toContain('class="font-body font-display font-logo"');
     expect(html).toContain('contenido');
   });
 
   it('define el título de la aplicación', () => {
-    expect(metadata.title).toBe('MealMap');
+    expect(metadata.title).toBe('Antojo');
   });
 
   it('prepara la instalación como aplicación', () => {

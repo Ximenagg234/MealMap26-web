@@ -1,12 +1,5 @@
-import { Salad } from 'lucide-react';
+import { Wordmark } from './Wordmark';
 
 export function Logo() {
-  return (
-    <span className="inline-flex items-center gap-2 text-lg font-bold">
-      <span className="grid size-10 place-items-center rounded-full bg-primary text-on-primary">
-        <Salad aria-hidden className="size-5" />
-      </span>
-      MealMap
-    </span>
-  );
+  return <Wordmark className="self-start text-3xl text-focus" />;
 }

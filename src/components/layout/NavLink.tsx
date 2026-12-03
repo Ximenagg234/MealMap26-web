@@ -6,19 +6,13 @@ type NavLinkProps = { item: NavItem; active: boolean };
 // Entrada de la barra inferior (móvil)
 export function BottomNavLink({ item, active }: NavLinkProps) {
   const Icon = item.icon;
-  const highlighted = active || item.featured;
-
   return (
     <Link
       href={item.href}
       aria-current={active ? 'page' : undefined}
-      className={`flex min-h-11 flex-1 flex-col items-center gap-1 rounded-button text-xs font-semibold ${active ? 'text-text' : 'text-muted'}`}
+      className={`flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 rounded-full py-1 text-[0.7rem] font-semibold ${active ? 'bg-accent text-on-accent' : 'text-muted'}`}
     >
-      <span
-        className={`grid place-items-center rounded-full ${item.featured ? '-mt-6 size-14 shadow-soft' : 'size-9'} ${highlighted ? 'bg-primary text-on-primary' : ''}`}
-      >
-        <Icon aria-hidden className="size-5" />
-      </span>
+      <Icon aria-hidden className="size-5" />
       {item.label}
     </Link>
   );

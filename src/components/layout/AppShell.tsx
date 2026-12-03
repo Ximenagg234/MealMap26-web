@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 flex border-t border-border bg-card px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex rounded-full border border-border bg-card/90 p-2 shadow-soft backdrop-blur-lg lg:hidden"
       >
         {items.map((item) => (
           <BottomNavLink

@@ -9,7 +9,7 @@ describe('manifest de la aplicación', () => {
   it('se abre como aplicación independiente en el inicio', () => {
     expect(data.display).toBe('standalone');
     expect(data.start_url).toBe('/inicio');
-    expect(data.name).toBe('MealMap');
+    expect(data.name).toBe('Antojo');
   });
 
   it('declara los íconos que exigen los navegadores para instalar', () => {
