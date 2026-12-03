@@ -1,7 +1,7 @@
 'use client';
 
 import { SearchX } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { OriginFilter } from '@/components/recipes/OriginFilter';
 import { RecipeCard } from '@/components/recipes/RecipeCard';
 import {
@@ -19,15 +19,25 @@ import { countOrigins, originOf } from '@/lib/recipe-origin';
 import { useAuthStore } from '@/stores/auth-store';
 import { useCategoriesStore, useRecipesStore } from '@/stores/catalog-stores';
 import { usePreferencesStore } from '@/stores/preferences-store';
+import { useRecipeListStore } from '@/stores/recipe-list-store';
 
 // El catálogo es grande: más recetas por página que en el resto de listas
 const RECIPES_PAGE_SIZE = 12;
+
+const setPage = (page: number) => useRecipeListStore.setState({ page });
+
+const queryFor = (values: RecipeFilterValues) =>
+  buildQuery({
+    ...values,
+    excludeAllergens: values.excludeAllergens.join(','),
+  });
 
 export default function RecipesPage() {
   const { items, status, error, load } = useRecipesStore();
   const categories = useCategoriesStore((state) => state.items);
   const loadCategories = useCategoriesStore((state) => state.load);
-  const [chosenOrigin, setOrigin] = useState<string | null>(null);
+  const saved = useRecipeListStore();
+  const chosenOrigin = saved.origin;
   const origins = countOrigins(items.map((recipe) => recipe.name));
   // Si los otros filtros dejan sin recetas el origen elegido, se muestran todas
   const origin = origins.some(([name]) => name === chosenOrigin)
@@ -37,9 +47,10 @@ export default function RecipesPage() {
     origin === null
       ? items
       : items.filter((recipe) => originOf(recipe.name) === origin);
-  const { page, totalPages, setPage, pageItems } = usePagination(
+  const { page, totalPages, pageItems } = usePagination(
     shown,
     RECIPES_PAGE_SIZE,
+    [saved.page, setPage],
   );
 
   // Las personas con rol de usuario abren la lista con sus restricciones alimentarias ya aplicadas;
@@ -54,17 +65,21 @@ export default function RecipesPage() {
       ? filtersFromPreferences(preferences)
       : NO_FILTERS;
 
+  // Si cambiaron las restricciones guardadas, lo filtrado antes ya no vale
+  const base = JSON.stringify(initial);
+  const kept = saved.base === base ? saved.filters : null;
+
   const apply = useCallback(
     (values: RecipeFilterValues) => {
-      setPage(1);
-      void load(
-        buildQuery({
-          ...values,
-          excludeAllergens: values.excludeAllergens.join(','),
-        }),
-      );
+      useRecipeListStore.setState({
+        filters: values,
+        base,
+        page: 1,
+        scroll: 0,
+      });
+      void load(queryFor(values));
     },
-    [load, setPage],
+    [load, base],
   );
 
   useEffect(() => {
@@ -72,10 +87,32 @@ export default function RecipesPage() {
   }, [loadCategories]);
 
   useEffect(() => {
-    if (preferencesSettled) apply(initial);
+    if (!preferencesSettled) return;
+    if (!kept) {
+      useRecipeListStore.setState({
+        filters: initial,
+        base,
+        page: 1,
+        scroll: 0,
+      });
+    }
+    const { scroll } = useRecipeListStore.getState();
+    void load(queryFor(kept ?? initial)).then(() => {
+      // La posición se recupera cuando las tarjetas ya están pintadas
+      if (scroll > 0) requestAnimationFrame(() => window.scrollTo(0, scroll));
+    });
     // Solo cuando las restricciones terminan de llegar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preferencesSettled]);
+
+  // La posición se anota al tocar algo, antes de que la navegación suba la pantalla
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const remember = () =>
+      useRecipeListStore.setState({ scroll: window.scrollY });
+    document.addEventListener('click', remember, true);
+    return () => document.removeEventListener('click', remember, true);
+  }, [status]);
 
   return (
     <>
@@ -87,16 +124,16 @@ export default function RecipesPage() {
         <OriginFilter
           origins={origins}
           value={origin}
-          onChange={(value) => {
-            setOrigin(value);
-            setPage(1);
-          }}
+          onChange={(value) =>
+            useRecipeListStore.setState({ origin: value, page: 1 })
+          }
         />
       )}
       <RecipeFilters
         key={preferencesSettled ? 'listo' : 'esperando'}
         categories={categories}
         initial={initial}
+        applied={kept ?? undefined}
         onApply={apply}
       />
       <DataState

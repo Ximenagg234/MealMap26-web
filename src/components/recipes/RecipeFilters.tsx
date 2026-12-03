@@ -53,15 +53,18 @@ type Props = {
   categories: Category[];
   // Con qué valores se abre el formulario y a cuáles vuelve "Limpiar"
   initial?: RecipeFilterValues;
+  // Lo que ya estaba filtrado al volver a la lista
+  applied?: RecipeFilterValues;
   onApply: (values: RecipeFilterValues) => void;
 };
 
 export function RecipeFilters({
   categories,
   initial = NO_FILTERS,
+  applied,
   onApply,
 }: Props) {
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState(applied ?? initial);
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   // Cuántos filtros de la hoja están puestos, para que se note sin abrirla

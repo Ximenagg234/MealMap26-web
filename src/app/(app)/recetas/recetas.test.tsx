@@ -6,6 +6,8 @@ import { jsonResponse, routeFetch, signIn } from '@/test/helpers';
 import { EMPTY_PREFERENCES } from '@/lib/preferences';
 import { useMarketStore } from '@/stores/market-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
+import { useAuthStore } from '@/stores/auth-store';
+import { useRecipeListStore } from '@/stores/recipe-list-store';
 import RecipesPage from './page';
 import RecipeDetailPage from './[id]/page';
 
@@ -46,6 +48,60 @@ describe('lista de recetas', () => {
 
     expect(screen.getByText('Receta 13')).toBeVisible();
     expect(screen.getByText('Página 2 de 2')).toBeVisible();
+  });
+
+  it('al volver a la lista conserva la búsqueda, la página y la posición', async () => {
+    const fetchMock = routeFetch({
+      'GET /recipes': jsonResponse(recipes),
+      'GET /recipes?search=receta': jsonResponse(recipes),
+      'GET /categories': jsonResponse([category]),
+    });
+    const scrollTo = vi.fn();
+    vi.stubGlobal('scrollTo', scrollTo);
+    vi.stubGlobal('scrollY', 640);
+    const user = userEvent.setup();
+    const first = render(<RecipesPage />);
+    await screen.findByText('Receta 1');
+    await user.type(
+      screen.getByLabelText('Buscar por nombre'),
+      'receta{Enter}',
+    );
+    await screen.findByText('Receta 1');
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    await user.click(screen.getByText('Página 2 de 2'));
+    first.unmount();
+    fetchMock.mockClear();
+
+    render(<RecipesPage />);
+
+    expect(await screen.findByText('Receta 13')).toBeVisible();
+    expect(screen.getByLabelText('Buscar por nombre')).toHaveValue('receta');
+    expect(String(fetchMock.mock.calls.map(([url]) => url))).toContain(
+      '/recipes?search=receta',
+    );
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 640));
+  });
+
+  it('conserva la página aunque no se haya filtrado nada', async () => {
+    routeFetch({
+      'GET /recipes': jsonResponse(recipes),
+      'GET /categories': jsonResponse([category]),
+    });
+    const user = userEvent.setup();
+    const first = render(<RecipesPage />);
+    await screen.findByText('Receta 1');
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    first.unmount();
+
+    render(<RecipesPage />);
+
+    expect(await screen.findByText('Receta 13')).toBeVisible();
+  });
+
+  it('olvida la búsqueda al cerrar la sesión', () => {
+    useRecipeListStore.setState({ page: 3 });
+    act(() => useAuthStore.setState({ token: null, user: null }));
+    expect(useRecipeListStore.getState().page).toBe(1);
   });
 
   it('deja mirar las recetas según de dónde vienen', async () => {
