@@ -57,6 +57,9 @@ test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', asy
   ).toBeVisible();
   await page.getByRole('searchbox').fill('');
   await page.getByRole('button', { name: 'Lácteos y huevos' }).click();
+  // La nevera va por páginas: se busca para tener a la vista lo que se va a tocar
+  await expect(page.getByText(/^Página 1 de/)).toBeVisible();
+  await page.getByRole('searchbox').fill('leche');
   await expect(
     page.getByRole('button', { name: 'Agregar Leche a la nevera' }),
   ).toBeVisible();
@@ -66,6 +69,7 @@ test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', asy
   await page.getByRole('button', { name: 'Todos' }).click();
 
   for (const name of INGREDIENTS) {
+    await page.getByRole('searchbox').fill(name);
     await page
       .getByRole('button', { name: `Agregar ${name} a la nevera` })
       .click();
@@ -74,6 +78,7 @@ test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', asy
     ).toBeVisible();
   }
   await expect(page.getByText(/Tienes 4 ingredientes/)).toBeVisible();
+  await page.getByRole('searchbox').fill('');
 
   const suggestion = page.getByRole('link', { name: RECIPE });
   await expect(suggestion).toBeVisible();
@@ -89,6 +94,7 @@ test('la nevera se llena tocando tarjetas y sugiere la receta para cocinar', asy
   await page.getByRole('button', { name: 'Todos' }).click();
 
   // Pasado el ✓ de confirmación el botón vuelve a ofrecer quitar
+  await page.getByRole('searchbox').fill('leche');
   await page.getByRole('button', { name: 'Quitar Leche de la nevera' }).click();
   await expect(
     page.getByRole('button', { name: 'Agregar Leche a la nevera' }),

@@ -1,7 +1,8 @@
 'use client';
 
 import { SearchX } from 'lucide-react';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { OriginFilter } from '@/components/recipes/OriginFilter';
 import { RecipeCard } from '@/components/recipes/RecipeCard';
 import {
   filtersFromPreferences,
@@ -14,6 +15,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Pagination } from '@/components/ui/Pagination';
 import { buildQuery } from '@/lib/catalog';
 import { usePagination } from '@/lib/pagination';
+import { countOrigins, originOf } from '@/lib/recipe-origin';
 import { useAuthStore } from '@/stores/auth-store';
 import { useCategoriesStore, useRecipesStore } from '@/stores/catalog-stores';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -25,8 +27,18 @@ export default function RecipesPage() {
   const { items, status, error, load } = useRecipesStore();
   const categories = useCategoriesStore((state) => state.items);
   const loadCategories = useCategoriesStore((state) => state.load);
+  const [chosenOrigin, setOrigin] = useState<string | null>(null);
+  const origins = countOrigins(items.map((recipe) => recipe.name));
+  // Si los otros filtros dejan sin recetas el origen elegido, se muestran todas
+  const origin = origins.some(([name]) => name === chosenOrigin)
+    ? chosenOrigin
+    : null;
+  const shown =
+    origin === null
+      ? items
+      : items.filter((recipe) => originOf(recipe.name) === origin);
   const { page, totalPages, setPage, pageItems } = usePagination(
-    items,
+    shown,
     RECIPES_PAGE_SIZE,
   );
 
@@ -71,6 +83,16 @@ export default function RecipesPage() {
         title="Recetas"
         description="Explora el catálogo y filtra por lo que necesitas"
       />
+      {origins.length > 1 && (
+        <OriginFilter
+          origins={origins}
+          value={origin}
+          onChange={(value) => {
+            setOrigin(value);
+            setPage(1);
+          }}
+        />
+      )}
       <RecipeFilters
         key={preferencesSettled ? 'listo' : 'esperando'}
         categories={categories}

@@ -2,6 +2,7 @@
 
 import { Check, Minus, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { Pagination } from '@/components/ui/Pagination';
 import {
   INGREDIENT_TYPE_LABELS,
   INGREDIENT_TYPES,
@@ -9,6 +10,10 @@ import {
   type IngredientType,
 } from '@/lib/catalog';
 import { ingredientEmoji, normalize } from '@/lib/ingredient-visuals';
+import { usePagination } from '@/lib/pagination';
+
+// Cuatro filas en el celular: se ve completa sin bajar mucho
+const PER_PAGE = 12;
 
 // Cuánto se queda el ✓ después de agregar, antes de volver al estado normal
 const CONFIRM_MS = 1200;
@@ -65,6 +70,10 @@ export function IngredientPicker({
     if (filter === 'mi-nevera') return selectedIds.has(ingredient.id);
     return ingredient.type === filter;
   });
+  const { page, totalPages, setPage, pageItems } = usePagination(
+    visible,
+    PER_PAGE,
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -78,7 +87,10 @@ export function IngredientPicker({
           type="search"
           value={search}
           placeholder="Buscar alimento"
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setPage(1);
+          }}
           className="h-13 w-full rounded-button border border-border bg-card pr-4 pl-12 text-base text-text placeholder:text-muted"
         />
       </label>
@@ -93,7 +105,10 @@ export function IngredientPicker({
             key={value}
             type="button"
             aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
+            onClick={() => {
+              setFilter(value);
+              setPage(1);
+            }}
             className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition duration-200 ${
               filter === value
                 ? 'bg-primary text-on-primary'
@@ -111,7 +126,7 @@ export function IngredientPicker({
         </p>
       ) : (
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {visible.map((ingredient) => {
+          {pageItems.map((ingredient) => {
             const selected = selectedIds.has(ingredient.id);
             const confirmed = confirmedId === ingredient.id;
             return (
@@ -165,6 +180,7 @@ export function IngredientPicker({
           })}
         </ul>
       )}
+      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
     </div>
   );
 }

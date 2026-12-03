@@ -48,6 +48,37 @@ describe('lista de recetas', () => {
     expect(screen.getByText('Página 2 de 2')).toBeVisible();
   });
 
+  it('deja mirar las recetas según de dónde vienen', async () => {
+    const fetchMock = routeFetch({
+      'GET /recipes': jsonResponse([
+        makeRecipe(1, { name: 'Hogao (al estilo Ego)' }),
+        makeRecipe(2, { name: 'Sancocho (al estilo Yen)' }),
+        makeRecipe(3, { name: 'Arepa' }),
+        makeRecipe(4, { name: 'Torta (al estilo Carolina)' }),
+      ]),
+      'GET /recipes?search=arepa': jsonResponse([
+        makeRecipe(3, { name: 'Arepa' }),
+      ]),
+      'GET /categories': jsonResponse([category]),
+    });
+    const user = userEvent.setup();
+    render(<RecipesPage />);
+
+    await user.click(await screen.findByRole('button', { name: /Yen/ }));
+    expect(screen.getByText('Sancocho')).toBeVisible();
+    expect(screen.queryByText('Hogao')).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Todas/ }));
+    expect(screen.getByText('Hogao')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /Ego/ }));
+
+    await user.type(screen.getByLabelText('Buscar por nombre'), 'arepa');
+    await user.click(screen.getByRole('button', { name: 'Filtrar' }));
+
+    expect(await screen.findByText('Arepa')).toBeVisible();
+    expect(screen.queryByText('¿De dónde vienen?')).toBeNull();
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
   it('muestra la dieta y los alérgenos de cada receta', async () => {
     routeFetch({
       'GET /recipes': jsonResponse([

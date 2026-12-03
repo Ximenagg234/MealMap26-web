@@ -48,6 +48,32 @@ describe('IngredientPicker', () => {
     ).toBeVisible();
   });
 
+  it('pagina los alimentos y vuelve al inicio al buscar', async () => {
+    const many = Array.from({ length: 15 }, (_, index) => ({
+      ...chicken,
+      id: `many-${index}`,
+      name: `Alimento ${index + 1}`,
+    }));
+    render(
+      <IngredientPicker
+        ingredients={many}
+        selectedIds={new Set()}
+        disabled={false}
+        onToggle={vi.fn()}
+      />,
+    );
+    const user = userEvent.setup();
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(12);
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    await user.type(screen.getByLabelText('Buscar alimento'), 'alimento');
+    expect(screen.getByText('Página 1 de 2')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Página siguiente' }));
+    await user.click(screen.getByRole('button', { name: 'Todos' }));
+    expect(screen.getByText('Página 1 de 2')).toBeVisible();
+  });
+
   it('avisa qué alimento se tocó', async () => {
     const onToggle = setup();
 
