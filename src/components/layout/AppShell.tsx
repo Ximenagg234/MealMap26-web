@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex-1">
-        <header className="px-5 pt-5 lg:hidden">
+        <header className="app-bar px-5 pt-5 lg:hidden">
           <Logo />
         </header>
         <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-5 pt-6 pb-32 lg:py-10">

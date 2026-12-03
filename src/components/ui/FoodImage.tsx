@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { imageSrc } from '@/lib/images';
 
 type Props = {
   url?: string | null;
@@ -16,7 +17,7 @@ export function FoodImage({ url, className, fallback = null }: Props) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- las fotos vienen de sitios externos
     <img
-      src={url}
+      src={imageSrc(url)}
       alt=""
       loading="lazy"
       onError={() => setFailed(url)}

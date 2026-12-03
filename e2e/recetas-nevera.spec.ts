@@ -14,7 +14,7 @@ test('el usuario busca una receta y ve su detalle', async ({ page }) => {
   await page.goto('/recetas');
 
   await page.getByLabel('Buscar por nombre').fill('Avena con banano');
-  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await page.getByLabel('Buscar por nombre').press('Enter');
   await page.getByRole('link', { name: new RegExp(RECIPE) }).click();
 
   await expect(page.getByRole('heading', { name: RECIPE })).toBeVisible();
@@ -36,7 +36,7 @@ test('las recetas se paginan y los filtros sin resultados lo avisan', async ({
   await expect(page.getByText('Página 2 de', { exact: false })).toBeVisible();
 
   await page.getByLabel('Buscar por nombre').fill('receta-que-no-existe');
-  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await page.getByLabel('Buscar por nombre').press('Enter');
   await expect(
     page.getByRole('heading', { name: 'No encontramos recetas' }),
   ).toBeVisible();

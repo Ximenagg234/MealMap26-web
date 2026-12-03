@@ -108,7 +108,7 @@ export default function RecipesPage() {
         emptyDescription="Prueba con otros filtros."
         onRetry={() => void load()}
       >
-        <ul className="grid gap-3 sm:grid-cols-2">
+        <ul className="columns-2 gap-3 sm:columns-3">
           {pageItems.map((recipe) => (
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}

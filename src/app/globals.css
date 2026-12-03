@@ -59,7 +59,8 @@
   }
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.night {
   --bg: var(--night-900);
   --card: var(--night-700);
   --primary: var(--brand-lime-500);
@@ -187,4 +188,9 @@ body {
   .splash {
     display: none;
   }
+}
+
+/* La portada de una receta llega hasta arriba: ahí el logo sobra */
+body:has(.immersive) .app-bar {
+  display: none;
 }

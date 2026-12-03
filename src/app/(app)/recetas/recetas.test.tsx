@@ -72,30 +72,44 @@ describe('lista de recetas', () => {
     await user.click(screen.getByRole('button', { name: /Ego/ }));
 
     await user.type(screen.getByLabelText('Buscar por nombre'), 'arepa');
-    await user.click(screen.getByRole('button', { name: 'Filtrar' }));
+    await user.type(screen.getByLabelText('Buscar por nombre'), '{Enter}');
 
     expect(await screen.findByText('Arepa')).toBeVisible();
     expect(screen.queryByText('¿De dónde vienen?')).toBeNull();
     expect(fetchMock).toHaveBeenCalled();
   });
 
-  it('muestra la dieta y los alérgenos de cada receta', async () => {
+  it('abre y cierra la hoja de filtros', async () => {
     routeFetch({
       'GET /recipes': jsonResponse([
-        makeRecipe(1, { diet: 'VEGAN', allergens: ['SOY'] }),
-        makeRecipe(2, { diet: 'VEGETARIAN', allergens: ['EGG', 'GLUTEN'] }),
-        makeRecipe(3),
+        makeRecipe(1, { imageUrl: 'https://ejemplo.test/plato.jpg' }),
       ]),
       'GET /categories': jsonResponse([category]),
     });
+    const user = userEvent.setup();
     render(<RecipesPage />);
+    await screen.findByText('Receta 1');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    const open = () =>
+      user.click(screen.getByRole('button', { name: /^Filtros/ }));
 
-    expect(await screen.findByText('Vegana')).toBeVisible();
-    expect(screen.getByText('Contiene: Soya')).toBeVisible();
-    expect(screen.getByText('Vegetariana')).toBeVisible();
-    expect(screen.getByText('Contiene: Huevo, Gluten')).toBeVisible();
-    // La receta con carne y sin alérgenos no lleva etiquetas
-    expect(screen.getAllByText(/Contiene:/)).toHaveLength(2);
+    await open();
+    await user.click(screen.getByRole('checkbox', { name: 'Gluten' }));
+    // Un toque dentro de la hoja no la cierra; la tecla Escape sí
+    await user.click(screen.getByRole('dialog'));
+    await user.keyboard('a');
+    expect(screen.getByRole('dialog')).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filtros (1)' })).toBeVisible();
+
+    await open();
+    await user.click(screen.getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await open();
+    await user.click(screen.getByRole('dialog').parentElement!);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('filtra por dieta y por alérgenos excluidos', async () => {
@@ -109,6 +123,7 @@ describe('lista de recetas', () => {
     const user = userEvent.setup();
     render(<RecipesPage />);
     await screen.findByText('Receta 1');
+    await user.click(screen.getByRole('button', { name: /^Filtros/ }));
 
     await user.selectOptions(
       screen.getByLabelText('Dieta'),
@@ -125,6 +140,7 @@ describe('lista de recetas', () => {
     );
 
     // Desmarcar un alérgeno lo quita de la selección
+    await user.click(screen.getByRole('button', { name: /^Filtros/ }));
     await user.click(screen.getByRole('checkbox', { name: 'Gluten' }));
     expect(screen.getByRole('checkbox', { name: 'Gluten' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Lactosa' })).toBeChecked();
@@ -141,6 +157,7 @@ describe('lista de recetas', () => {
     const user = userEvent.setup();
     render(<RecipesPage />);
     await screen.findByText('Receta 1');
+    await user.click(screen.getByRole('button', { name: /^Filtros/ }));
     await screen.findByRole('option', { name: category.name });
 
     await user.type(screen.getByLabelText('Buscar por nombre'), 'pollo');
@@ -154,6 +171,7 @@ describe('lista de recetas', () => {
       expect.anything(),
     );
 
+    await user.click(screen.getByRole('button', { name: /^Filtros/ }));
     await user.click(screen.getByRole('button', { name: 'Limpiar' }));
 
     expect(await screen.findByText('Receta 2')).toBeVisible();
@@ -179,6 +197,7 @@ describe('lista de recetas', () => {
     render(<RecipesPage />);
 
     expect(await screen.findByText('Receta 1')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: /^Filtros/ }));
     expect(screen.getByLabelText('Dieta')).toHaveValue('VEGETARIAN');
     expect(screen.getByRole('checkbox', { name: 'Gluten' })).toBeChecked();
     expect(
@@ -188,6 +207,7 @@ describe('lista de recetas', () => {
     // Limpiar vuelve a las restricciones guardadas, no a "todo"
     await user.click(screen.getByRole('checkbox', { name: 'Gluten' }));
     await user.click(screen.getByRole('button', { name: 'Limpiar' }));
+    await user.click(screen.getByRole('button', { name: /^Filtros/ }));
     expect(screen.getByRole('checkbox', { name: 'Gluten' })).toBeChecked();
   });
 
@@ -201,7 +221,10 @@ describe('lista de recetas', () => {
       'GET /categories': jsonResponse([category]),
     });
     render(<RecipesPage />);
-    await screen.findByRole('option', { name: category.name });
+    await screen.findByRole('option', {
+      name: category.name,
+      hidden: true,
+    });
 
     expect(
       fetchMock.mock.calls.some(([url]) => String(url).includes('/recipes')),
@@ -309,6 +332,20 @@ describe('detalle de una receta', () => {
       'src',
       'https://ejemplo.test/plato.jpg',
     );
+  });
+
+  it('muestra la dieta y los alérgenos de la receta', async () => {
+    routeFetch({
+      'GET /recipes/rec-1': jsonResponse({
+        ...recipeDetail,
+        diet: 'VEGETARIAN',
+        allergens: ['EGG', 'GLUTEN'],
+      }),
+    });
+    render(<RecipeDetailPage />);
+
+    expect(await screen.findByText('Vegetariana')).toBeVisible();
+    expect(screen.getByText('Contiene: Huevo, Gluten')).toBeVisible();
   });
 
   it('sin paso a paso no muestra la sección de preparación', async () => {
@@ -487,6 +524,39 @@ describe('detalle de una receta', () => {
       '/mercado',
     );
     useMarketStore.getState().clear();
+  });
+
+  it('el administrador sube la foto y se ve de una vez', async () => {
+    signIn('ADMIN');
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn().mockResolvedValue({ width: 100, height: 100 }),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: vi.fn(),
+    } as never);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+      'data:image/jpeg;base64,abcd',
+    );
+    routeFetch({
+      'GET /recipes/rec-1': jsonResponse(recipeDetail),
+      'PUT /recipes/rec-1/photo': jsonResponse({ imageUrl: '/photos/nueva' }),
+    });
+    const { container } = render(<RecipeDetailPage />);
+
+    await userEvent.upload(
+      await screen.findByLabelText('Subir foto'),
+      new File(['x'], 'plato.png', { type: 'image/png' }),
+    );
+
+    await waitFor(() =>
+      expect(container.querySelector('img')).toHaveAttribute(
+        'src',
+        '/backend/photos/nueva',
+      ),
+    );
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('el administrador no ve el botón del mercado', async () => {

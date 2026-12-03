@@ -88,7 +88,7 @@ test('el administrador crea un ingrediente y una receta con él', async ({
 
   await page.goto('/recetas');
   await page.getByLabel('Buscar por nombre').fill(recipe);
-  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await page.getByLabel('Buscar por nombre').press('Enter');
   await page.getByRole('link', { name: new RegExp(recipe) }).click();
   await expect(page.getByRole('heading', { name: recipe })).toBeVisible();
   await expect(

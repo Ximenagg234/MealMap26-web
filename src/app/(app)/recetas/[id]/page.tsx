@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Clock, ShoppingBasket, Users } from 'lucide-react';
+import { ArrowLeft, ShoppingBasket } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,16 +8,15 @@ import { DietBadges } from '@/components/recipes/DietBadges';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { MeasureToggle } from '@/components/recipes/MeasureToggle';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
-import { RecipeName } from '@/components/recipes/RecipeName';
 import { Alert } from '@/components/ui/Alert';
-import { FoodImage } from '@/components/ui/FoodImage';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { type RecipeDetail } from '@/lib/catalog';
 import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
 import { authRequest, useAuthStore } from '@/stores/auth-store';
 import { useMarketStore } from '@/stores/market-store';
 import { MAX_SERVINGS, scaleQuantity } from '@/lib/recipe-scaling';
 import { errorMessage } from '@/stores/create-resource-store';
+import { PhotoButton } from './PhotoButton';
+import { RecipeHero } from './RecipeHero';
 
 export default function RecipeDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -27,6 +26,7 @@ export default function RecipeDetailPage() {
   const [chosenServings, setChosenServings] = useState<number | null>(null);
   const [measure, setMeasure] = useState<MeasureSystem>('g');
   const isUser = useAuthStore((state) => state.user?.role === 'USER');
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
   const market = useMarketStore();
 
   useEffect(() => {
@@ -39,10 +39,12 @@ export default function RecipeDetailPage() {
 
   return (
     <>
-      <Link href="/recetas" className="flex items-center gap-2 font-semibold">
-        <ArrowLeft aria-hidden className="size-5" />
-        Volver a recetas
-      </Link>
+      {!recipe && (
+        <Link href="/recetas" className="flex items-center gap-2 font-semibold">
+          <ArrowLeft aria-hidden className="size-5" />
+          Volver a recetas
+        </Link>
+      )}
       {error && <Alert message={error} />}
       {!recipe && !error && (
         <p role="status" className="text-muted">
@@ -51,25 +53,14 @@ export default function RecipeDetailPage() {
       )}
       {recipe && (
         <>
-          <PageHeader
-            title={<RecipeName name={recipe.name} />}
-            description={recipe.description ?? undefined}
-          />
-          <FoodImage
-            url={recipe.imageUrl}
-            className="h-56 w-full rounded-card"
-          />
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            <span>{recipe.category.name}</span>
-            <span className="flex items-center gap-1">
-              <Clock aria-hidden className="size-4" />
-              {recipe.prepTimeMinutes} min
-            </span>
-            <span className="flex items-center gap-1">
-              <Users aria-hidden className="size-4" />
-              {recipe.servingSize} porciones
-            </span>
-          </p>
+          <RecipeHero recipe={recipe} />
+          {isAdmin && (
+            <PhotoButton
+              recipeId={recipe.id}
+              hasPhoto={Boolean(recipe.imageUrl)}
+              onUploaded={(imageUrl) => setRecipe({ ...recipe, imageUrl })}
+            />
+          )}
           <DietBadges diet={recipe.diet} allergens={recipe.allergens} />
           {isUser &&
             (market.picks.some((pick) => pick.recipeId === recipe.id) ? (

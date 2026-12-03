@@ -15,10 +15,12 @@ test('una cuenta nueva elige sus restricciones y la lista de recetas las respeta
 
   // La lista de recetas se abre ya filtrada, con las etiquetas a la vista
   await page.getByRole('link', { name: 'Recetas' }).first().click();
+  await page.getByRole('button', { name: /^Filtros/ }).click();
   await expect(page.getByLabel('Dieta')).toHaveValue('VEGAN');
   await expect(
     page.getByRole('checkbox', { name: 'Frutos secos' }),
   ).toBeChecked();
+  await page.getByRole('button', { name: 'Cerrar' }).click();
   const cards = page.getByRole('listitem').filter({ hasText: 'kcal' });
   await expect(cards.first()).toBeVisible();
   await expect(page.getByText('Con carne o pescado')).toHaveCount(0);

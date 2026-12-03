@@ -1,31 +1,41 @@
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
-import type { RecipeSummary } from '@/lib/catalog';
-import { FoodImage } from '@/components/ui/FoodImage';
 import { RecipeName } from '@/components/recipes/RecipeName';
-import { DietBadges } from './DietBadges';
-import { MacroBadges } from './MacroBadges';
+import { FoodImage } from '@/components/ui/FoodImage';
+import type { RecipeSummary } from '@/lib/catalog';
+import { dishEmoji } from '@/lib/dish-visuals';
 
 export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
   return (
-    <li>
+    // Las alturas se alternan en diagonal para que el mosaico no parezca una tabla
+    <li className="mb-3 break-inside-avoid [&:nth-child(4n+1)_.cover]:aspect-[3/4] [&:nth-child(4n)_.cover]:aspect-[3/4]">
       <Link
         href={`/recetas/${recipe.id}`}
-        className="flex h-full flex-col gap-3 rounded-card bg-card p-4 shadow-soft transition duration-200 hover:bg-soft"
+        className="flex flex-col overflow-hidden rounded-card bg-card shadow-soft transition duration-200 hover:bg-soft"
       >
-        <FoodImage url={recipe.imageUrl} className="h-40 w-full rounded-card" />
-        <span className="text-sm font-semibold text-muted">
-          {recipe.category.name}
+        <span className="cover block aspect-square w-full bg-soft">
+          <FoodImage
+            url={recipe.imageUrl}
+            className="size-full"
+            fallback={
+              <span
+                aria-hidden
+                className="grid size-full place-items-center text-6xl"
+              >
+                {dishEmoji(recipe.name)}
+              </span>
+            }
+          />
         </span>
-        <span className="text-lg font-semibold break-words">
-          <RecipeName name={recipe.name} />
+        <span className="flex flex-col gap-1 p-3">
+          <span className="leading-snug font-bold break-words">
+            <RecipeName name={recipe.name} />
+          </span>
+          <span className="flex items-center gap-1 text-xs text-muted">
+            <Clock aria-hidden className="size-3.5" />
+            {recipe.prepTimeMinutes} min · {Math.round(recipe.calories)} kcal
+          </span>
         </span>
-        <span className="flex items-center gap-1 text-sm text-muted">
-          <Clock aria-hidden className="size-4" />
-          {recipe.prepTimeMinutes} min
-        </span>
-        <DietBadges diet={recipe.diet} allergens={recipe.allergens} />
-        <MacroBadges macros={recipe} />
       </Link>
     </li>
   );
