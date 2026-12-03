@@ -11,6 +11,7 @@ const jakarta = Plus_Jakarta_Sans({
 const fraunces = Fraunces({
   variable: '--font-fraunces',
   subsets: ['latin'],
+  style: ['normal', 'italic'],
 });
 
 export const metadata: Metadata = {

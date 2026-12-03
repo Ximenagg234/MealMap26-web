@@ -8,6 +8,7 @@ import { DietBadges } from '@/components/recipes/DietBadges';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { MeasureToggle } from '@/components/recipes/MeasureToggle';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
+import { RecipeName } from '@/components/recipes/RecipeName';
 import { Alert } from '@/components/ui/Alert';
 import { FoodImage } from '@/components/ui/FoodImage';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -51,7 +52,7 @@ export default function RecipeDetailPage() {
       {recipe && (
         <>
           <PageHeader
-            title={recipe.name}
+            title={<RecipeName name={recipe.name} />}
             description={recipe.description ?? undefined}
           />
           <FoodImage

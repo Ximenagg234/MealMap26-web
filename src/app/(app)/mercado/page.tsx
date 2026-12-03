@@ -2,17 +2,19 @@
 
 import { Minus, Plus, ShoppingBasket, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { RecipePicker } from '@/components/market/RecipePicker';
 import { MeasureToggle } from '@/components/recipes/MeasureToggle';
+import { RecipeName } from '@/components/recipes/RecipeName';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { TextField } from '@/components/ui/TextField';
-import { buildQuery, type RecipeDetail } from '@/lib/catalog';
+import type { RecipeDetail } from '@/lib/catalog';
 import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
 import { ingredientEmoji } from '@/lib/ingredient-visuals';
 import { buildMarketList } from '@/lib/market';
+import { MEAL_SECTIONS, type MealId } from '@/lib/market-sections';
+import { recipeLabel } from '@/lib/recipe-name';
 import { authRequest } from '@/stores/auth-store';
-import { useRecipesStore } from '@/stores/catalog-stores';
 import { errorMessage } from '@/stores/create-resource-store';
 import { useFridgeStore } from '@/stores/fridge-store';
 import { useMarketStore } from '@/stores/market-store';
@@ -58,11 +60,8 @@ function Count({ label, value, min, onChange }: CountProps) {
 export default function MarketPage() {
   const market = useMarketStore();
   const fridge = useFridgeStore();
-  const recipes = useRecipesStore();
   const { load: loadFridge } = fridge;
-  const { load: loadRecipes } = recipes;
 
-  const [search, setSearch] = useState('');
   const [measure, setMeasure] = useState<MeasureSystem>('g');
   const [error, setError] = useState<string | null>(null);
 
@@ -70,16 +69,10 @@ export default function MarketPage() {
     void loadFridge();
   }, [loadFridge]);
 
-  useEffect(() => {
-    // Sin texto no se lista el catálogo entero: se busca por nombre
-    if (search.trim()) void loadRecipes(buildQuery({ search: search.trim() }));
-  }, [search, loadRecipes]);
-
-  const addRecipe = async (id: string) => {
+  const addRecipe = async (id: string, meal: MealId) => {
     setError(null);
     try {
-      market.add(await authRequest<RecipeDetail>(`/recipes/${id}`));
-      setSearch('');
+      market.add(await authRequest<RecipeDetail>(`/recipes/${id}`), meal);
     } catch (cause) {
       setError(errorMessage(cause));
     }
@@ -92,10 +85,15 @@ export default function MarketPage() {
   );
   const toBuy = items.filter((item) => !item.inFridge);
   const have = items.filter((item) => item.inFridge);
-  const chosen = new Set(market.picks.map((pick) => pick.recipeId));
-  const results = search.trim()
-    ? recipes.items.filter((recipe) => !chosen.has(recipe.id)).slice(0, 8)
-    : [];
+  const groups = [
+    ...MEAL_SECTIONS,
+    { id: undefined, label: 'Otras', emoji: '🍽️' },
+  ]
+    .map((section) => ({
+      ...section,
+      picks: market.picks.filter((pick) => pick.meal === section.id),
+    }))
+    .filter((group) => group.picks.length > 0);
 
   return (
     <>
@@ -130,56 +128,47 @@ export default function MarketPage() {
         <h2 id="elegidas" className="text-lg font-semibold">
           Recetas que quiero cocinar
         </h2>
-        <TextField
-          label="Buscar una receta para agregar"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
+        <RecipePicker
+          picks={market.picks}
+          onAdd={(id, meal) => void addRecipe(id, meal)}
+          onRemove={market.remove}
         />
-        {results.length > 0 && (
-          <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
-            {results.map((recipe) => (
-              <li key={recipe.id} className="flex items-center gap-3 p-3">
-                <span className="flex-1 break-words">{recipe.name}</span>
-                <button
-                  type="button"
-                  aria-label={`Agregar ${recipe.name} al mercado`}
-                  onClick={() => void addRecipe(recipe.id)}
-                  className="grid size-11 place-items-center rounded-full bg-primary text-on-primary"
-                >
-                  <Plus aria-hidden className="size-5" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
 
         {market.picks.length === 0 ? (
           <EmptyState
             icon={ShoppingBasket}
             title="Aún no eliges recetas"
-            description="Busca una receta arriba y agrégala: tu lista de compras se arma sola."
+            description="Toca una comida arriba y marca tus recetas: la lista de compras se arma sola."
           />
         ) : (
-          <ul className="flex flex-col gap-3">
-            {market.picks.map((pick) => (
-              <li
-                key={pick.recipeId}
-                className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-card p-4"
-              >
-                <span className="min-w-0 flex-1 font-semibold break-words">
-                  {pick.name}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`Quitar ${pick.name} del mercado`}
-                  onClick={() => market.remove(pick.recipeId)}
-                  className="grid size-11 place-items-center rounded-full border border-border"
-                >
-                  <Trash2 aria-hidden className="size-4" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          groups.map((group) => (
+            <div key={group.label} className="flex flex-col gap-2">
+              <h3 className="font-semibold">
+                <span aria-hidden>{group.emoji} </span>
+                {group.label}
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {group.picks.map((pick) => (
+                  <li
+                    key={pick.recipeId}
+                    className="flex items-center gap-3 rounded-card border border-border bg-card p-4"
+                  >
+                    <span className="min-w-0 flex-1 font-semibold break-words">
+                      <RecipeName name={pick.name} />
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Sacar ${recipeLabel(pick.name)} de la lista`}
+                      onClick={() => market.remove(pick.recipeId)}
+                      className="grid size-11 shrink-0 place-items-center rounded-full border border-border"
+                    >
+                      <Trash2 aria-hidden className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
         )}
       </section>
 

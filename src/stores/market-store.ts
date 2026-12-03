@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { RecipeDetail } from '@/lib/catalog';
 import { toPick, type MarketPick } from '@/lib/market';
+import type { MealId } from '@/lib/market-sections';
 
 type MarketState = {
   picks: MarketPick[];
@@ -9,7 +10,7 @@ type MarketState = {
   children: number;
   // Líneas ya compradas, por ingrediente y unidad
   bought: string[];
-  add: (recipe: RecipeDetail) => void;
+  add: (recipe: RecipeDetail, meal?: MealId) => void;
   remove: (recipeId: string) => void;
   setAdults: (adults: number) => void;
   setChildren: (children: number) => void;
@@ -31,11 +32,11 @@ export const useMarketStore = create<MarketState>()(
       children: 0,
       bought: [],
 
-      add: (recipe) =>
+      add: (recipe, meal) =>
         set((state) =>
           state.picks.some((pick) => pick.recipeId === recipe.id)
             ? state
-            : { picks: [...state.picks, toPick(recipe)] },
+            : { picks: [...state.picks, toPick(recipe, meal)] },
         ),
 
       remove: (recipeId) =>

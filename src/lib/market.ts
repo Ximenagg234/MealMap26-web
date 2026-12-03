@@ -1,4 +1,5 @@
 import type { RecipeDetail, RecipeLine, Unit } from './catalog';
+import { mealOf, type MealId } from './market-sections';
 
 // Una receta elegida para el mercado, con sus líneas guardadas para no volver a pedirlas
 export type MarketPick = {
@@ -6,6 +7,8 @@ export type MarketPick = {
   name: string;
   servingSize: number;
   ingredients: RecipeLine[];
+  // Falta en las listas guardadas antes de separar el mercado por comidas
+  meal?: MealId;
 };
 
 export type MarketItem = {
@@ -18,8 +21,12 @@ export type MarketItem = {
   inFridge: boolean;
 };
 
-export function toPick(recipe: RecipeDetail): MarketPick {
+export function toPick(
+  recipe: RecipeDetail,
+  meal: MealId = mealOf(recipe.category.name),
+): MarketPick {
   return {
+    meal,
     recipeId: recipe.id,
     name: recipe.name,
     servingSize: recipe.servingSize,

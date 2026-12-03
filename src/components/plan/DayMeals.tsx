@@ -9,6 +9,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { MacroDots } from '@/components/recipes/MacroDots';
+import { RecipeName } from '@/components/recipes/RecipeName';
 import { formatNumber } from '@/lib/catalog';
 import { MEAL_LABELS, type MealType, type PlanMeal } from '@/lib/meal-plan';
 
@@ -41,7 +42,9 @@ export function DayMeals({ meals }: { meals: PlanMeal[] }) {
                   <span aria-hidden>·</span>
                   <span>{recipe.prepTimeMinutes} min</span>
                 </span>
-                <span className="font-semibold break-words">{recipe.name}</span>
+                <span className="font-semibold break-words">
+                  <RecipeName name={recipe.name} />
+                </span>
                 <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span className="flex items-center gap-1 font-bold tabular-nums">
                     <Flame aria-hidden className="size-4 text-focus" />

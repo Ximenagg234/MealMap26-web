@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { IngredientPicker } from '@/components/fridge/IngredientPicker';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
+import { RecipeName } from '@/components/recipes/RecipeName';
 import { Alert } from '@/components/ui/Alert';
 import { DataState } from '@/components/ui/DataState';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -132,7 +133,7 @@ export default function FridgePage() {
                     href={`/recetas/${recipe.id}`}
                     className="text-lg font-semibold underline-offset-4 hover:underline"
                   >
-                    {recipe.name}
+                    <RecipeName name={recipe.name} />
                   </Link>
                   <p className="text-sm text-muted">
                     Tienes {matchedIngredients} de {totalIngredients}{' '}
