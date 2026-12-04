@@ -86,5 +86,5 @@ export async function signIn(page: Page, { email, password }: Credentials) {
 
 export async function expectHome(page: Page) {
   await expect(page).toHaveURL('/inicio');
-  await expect(page.getByRole('heading', { name: 'Hola' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Buen/ })).toBeVisible();
 }

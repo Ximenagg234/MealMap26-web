@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { Cravings } from '@/components/home/Cravings';
 import { TodayPlan } from '@/components/plan/TodayPlan';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { greeting } from '@/lib/featured';
 import { navItemsFor } from '@/lib/navigation';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -16,7 +18,11 @@ export default function HomePage() {
 
   return (
     <>
-      <PageHeader title="Hola" description="¿Qué quieres hacer hoy?" />
+      <PageHeader
+        title={greeting(new Date())}
+        description="¿Qué se te antoja hoy?"
+      />
+      <Cravings />
       {user.role === 'USER' && <TodayPlan />}
       <ul className="grid grid-cols-2 gap-3">
         {shortcuts.map(({ href, label, description, icon: Icon }) => (
