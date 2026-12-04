@@ -9,6 +9,7 @@ type RecipeListState = {
   // Valores de partida con los que se eligieron esos filtros
   base: string;
   origin: string | null;
+  favoritesOnly: boolean;
   page: number;
   scroll: number;
 };
@@ -17,6 +18,7 @@ const EMPTY: RecipeListState = {
   filters: null,
   base: '',
   origin: null,
+  favoritesOnly: false,
   page: 1,
   scroll: 0,
 };

@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { FavoriteButton } from '@/components/recipes/FavoriteButton';
 import { RecipeName } from '@/components/recipes/RecipeName';
 import { FoodImage } from '@/components/ui/FoodImage';
 import { formatNumber, type RecipeDetail } from '@/lib/catalog';
@@ -42,6 +43,11 @@ export function RecipeHero({ recipe }: { recipe: RecipeDetail }) {
         >
           <ArrowLeft aria-hidden className="size-5" />
         </Link>
+        <FavoriteButton
+          id={recipe.id}
+          name={recipe.name}
+          className="absolute top-4 right-4"
+        />
       </div>
       <div className="flex flex-col gap-3 px-5 pb-6">
         <span className="text-sm font-semibold text-focus">

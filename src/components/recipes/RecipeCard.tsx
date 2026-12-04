@@ -1,5 +1,6 @@
 import { Clock } from 'lucide-react';
 import Link from 'next/link';
+import { FavoriteButton } from '@/components/recipes/FavoriteButton';
 import { RecipeName } from '@/components/recipes/RecipeName';
 import { FoodImage } from '@/components/ui/FoodImage';
 import type { RecipeSummary } from '@/lib/catalog';
@@ -8,7 +9,7 @@ import { dishEmoji } from '@/lib/dish-visuals';
 export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
   return (
     // Las alturas se alternan en diagonal para que el mosaico no parezca una tabla
-    <li className="mb-3 break-inside-avoid [&:nth-child(4n+1)_.cover]:aspect-[3/4] [&:nth-child(4n)_.cover]:aspect-[3/4]">
+    <li className="relative mb-3 break-inside-avoid [&:nth-child(4n+1)_.cover]:aspect-[3/4] [&:nth-child(4n)_.cover]:aspect-[3/4]">
       <Link
         href={`/recetas/${recipe.id}`}
         className="flex flex-col overflow-hidden rounded-card bg-card shadow-soft transition duration-200 hover:bg-soft"
@@ -37,6 +38,11 @@ export function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
           </span>
         </span>
       </Link>
+      <FavoriteButton
+        id={recipe.id}
+        name={recipe.name}
+        className="absolute top-2 right-2"
+      />
     </li>
   );
 }

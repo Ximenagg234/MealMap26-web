@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import { useAuthStore } from '@/stores/auth-store';
 import { resetCatalogStores } from '@/stores/catalog-stores';
+import { useFavoritesStore } from '@/stores/favorites-store';
 import { useFridgeStore } from '@/stores/fridge-store';
 import { useMacrosStore } from '@/stores/macros-store';
 import { useMealPlanStore } from '@/stores/meal-plan-store';
@@ -16,6 +17,7 @@ afterEach(() => {
   useAuthStore.setState({ token: null, user: null });
   resetCatalogStores();
   resetRecipeList();
+  useFavoritesStore.setState(useFavoritesStore.getInitialState(), true);
   useFridgeStore.setState(useFridgeStore.getInitialState(), true);
   useMacrosStore.setState(useMacrosStore.getInitialState(), true);
   useMealPlanStore.setState(useMealPlanStore.getInitialState(), true);

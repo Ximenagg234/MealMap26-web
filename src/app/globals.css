@@ -94,6 +94,8 @@
   --color-on-brand: var(--surface-50);
   --color-focus: var(--focus);
   --color-doodle: var(--doodle);
+  --color-cta: var(--tangerine-500);
+  --color-on-cta: var(--ink-900);
   --color-danger: var(--danger);
   --color-macro-protein: var(--macro-protein);
   --color-macro-carbs: var(--macro-carbs);

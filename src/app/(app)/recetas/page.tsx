@@ -1,6 +1,7 @@
 'use client';
 
 import { SearchX } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { OriginFilter } from '@/components/recipes/OriginFilter';
 import { RecipeCard } from '@/components/recipes/RecipeCard';
@@ -10,6 +11,7 @@ import {
   RecipeFilters,
   type RecipeFilterValues,
 } from '@/components/recipes/RecipeFilters';
+import { Alert } from '@/components/ui/Alert';
 import { DataState } from '@/components/ui/DataState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Pagination } from '@/components/ui/Pagination';
@@ -18,6 +20,7 @@ import { usePagination } from '@/lib/pagination';
 import { countOrigins, originOf } from '@/lib/recipe-origin';
 import { useAuthStore } from '@/stores/auth-store';
 import { useCategoriesStore, useRecipesStore } from '@/stores/catalog-stores';
+import { useFavoritesStore } from '@/stores/favorites-store';
 import { usePreferencesStore } from '@/stores/preferences-store';
 import { useRecipeListStore } from '@/stores/recipe-list-store';
 
@@ -43,10 +46,14 @@ export default function RecipesPage() {
   const origin = origins.some(([name]) => name === chosenOrigin)
     ? chosenOrigin
     : null;
-  const shown =
+  const favorites = useFavoritesStore();
+  const ofOrigin =
     origin === null
       ? items
       : items.filter((recipe) => originOf(recipe.name) === origin);
+  const shown = saved.favoritesOnly
+    ? ofOrigin.filter((recipe) => favorites.ids.includes(recipe.id))
+    : ofOrigin;
   const { page, totalPages, pageItems } = usePagination(
     shown,
     RECIPES_PAGE_SIZE,
@@ -81,6 +88,11 @@ export default function RecipesPage() {
     },
     [load, base],
   );
+
+  const { load: loadFavorites } = favorites;
+  useEffect(() => {
+    void loadFavorites();
+  }, [loadFavorites]);
 
   useEffect(() => {
     void loadCategories('');
@@ -136,6 +148,21 @@ export default function RecipesPage() {
         applied={kept ?? undefined}
         onApply={apply}
       />
+      <button
+        type="button"
+        aria-pressed={saved.favoritesOnly}
+        onClick={() =>
+          useRecipeListStore.setState({
+            favoritesOnly: !saved.favoritesOnly,
+            page: 1,
+          })
+        }
+        className="flex min-h-11 items-center gap-2 self-start rounded-full border border-border bg-card px-4 text-sm font-semibold aria-pressed:border-focus aria-pressed:bg-soft"
+      >
+        <Heart aria-hidden className="size-4 text-danger" />
+        Favoritas ({favorites.ids.length})
+      </button>
+      {favorites.error && <Alert message={favorites.error} />}
       <DataState
         status={status}
         error={error}

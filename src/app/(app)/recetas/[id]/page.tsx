@@ -1,16 +1,19 @@
 'use client';
 
-import { ArrowLeft, ShoppingBasket } from 'lucide-react';
+import { ArrowLeft, Flame, ShoppingBasket } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { CookMode } from '@/components/recipes/CookMode';
 import { DietBadges } from '@/components/recipes/DietBadges';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { MeasureToggle } from '@/components/recipes/MeasureToggle';
 import { ServingsStepper } from '@/components/recipes/ServingsStepper';
 import { Alert } from '@/components/ui/Alert';
 import { type RecipeDetail } from '@/lib/catalog';
+import { toSteps } from '@/lib/cooking';
 import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
+import { recipeLabel } from '@/lib/recipe-name';
 import { authRequest, useAuthStore } from '@/stores/auth-store';
 import { useMarketStore } from '@/stores/market-store';
 import { MAX_SERVINGS, scaleQuantity } from '@/lib/recipe-scaling';
@@ -28,6 +31,7 @@ export default function RecipeDetailPage() {
   const isUser = useAuthStore((state) => state.user?.role === 'USER');
   const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
   const market = useMarketStore();
+  const [cooking, setCooking] = useState(false);
 
   useEffect(() => {
     authRequest<RecipeDetail>(`/recipes/${id}`)
@@ -36,6 +40,31 @@ export default function RecipeDetailPage() {
   }, [id]);
 
   const servings = chosenServings ?? recipe?.servingSize ?? 0;
+  const steps = toSteps(recipe?.instructions ?? null);
+
+  const ingredientList = recipe && (
+    <ul className="divide-y divide-border rounded-card bg-card px-4 shadow-soft">
+      {recipe.ingredients.map((line) => (
+        <li key={line.ingredientId} className="flex justify-between gap-3 py-3">
+          <span>{line.name}</span>
+          <span className="font-semibold text-focus tabular-nums">
+            {formatLineAmount(
+              (line.quantity * servings) / recipe.servingSize,
+              line.unit,
+              line.gramsPerCup,
+              measure,
+              scaleQuantity(
+                line.quantity,
+                line.unit,
+                recipe.servingSize,
+                servings,
+              ),
+            )}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -59,6 +88,24 @@ export default function RecipeDetailPage() {
               recipeId={recipe.id}
               hasPhoto={Boolean(recipe.imageUrl)}
               onUploaded={(imageUrl) => setRecipe({ ...recipe, imageUrl })}
+            />
+          )}
+          {steps.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setCooking(true)}
+              className="flex min-h-13 items-center justify-center gap-2 rounded-full bg-cta px-6 font-bold text-on-cta"
+            >
+              <Flame aria-hidden className="size-5" />
+              Cocinar
+            </button>
+          )}
+          {cooking && (
+            <CookMode
+              title={recipeLabel(recipe.name)}
+              steps={steps}
+              ingredients={ingredientList}
+              onClose={() => setCooking(false)}
             />
           )}
           <DietBadges diet={recipe.diet} allergens={recipe.allergens} />
@@ -110,30 +157,7 @@ export default function RecipeDetailPage() {
                 (carnes, huevos, panes) sigue en gramos o unidades.
               </p>
             )}
-            <ul className="divide-y divide-border rounded-card bg-card px-4 shadow-soft">
-              {recipe.ingredients.map((line) => (
-                <li
-                  key={line.ingredientId}
-                  className="flex justify-between gap-3 py-3"
-                >
-                  <span>{line.name}</span>
-                  <span className="font-semibold text-focus tabular-nums">
-                    {formatLineAmount(
-                      (line.quantity * servings) / recipe.servingSize,
-                      line.unit,
-                      line.gramsPerCup,
-                      measure,
-                      scaleQuantity(
-                        line.quantity,
-                        line.unit,
-                        recipe.servingSize,
-                        servings,
-                      ),
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            {ingredientList}
           </section>
           {recipe.instructions && (
             <section
@@ -144,13 +168,9 @@ export default function RecipeDetailPage() {
                 Preparación
               </h2>
               <ol className="flex list-decimal flex-col gap-2 rounded-card bg-card py-4 pr-4 pl-9 shadow-soft">
-                {recipe.instructions
-                  .split('\n')
-                  .map((step) => step.replace(/^\s*\d+[.)]\s*/, '').trim())
-                  .filter(Boolean)
-                  .map((step, index) => (
-                    <li key={index}>{step}</li>
-                  ))}
+                {steps.map((step, index) => (
+                  <li key={index}>{step}</li>
+                ))}
               </ol>
             </section>
           )}

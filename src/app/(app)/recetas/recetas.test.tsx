@@ -98,6 +98,27 @@ describe('lista de recetas', () => {
     expect(await screen.findByText('Receta 13')).toBeVisible();
   });
 
+  it('deja ver solo las favoritas', async () => {
+    routeFetch({
+      'GET /recipes': jsonResponse(recipes),
+      'GET /categories': jsonResponse([category]),
+      'GET /favorites': jsonResponse(['rec-2']),
+      'DELETE /favorites/rec-2': jsonResponse({ message: 'No se pudo' }, 400),
+    });
+    const user = userEvent.setup();
+    render(<RecipesPage />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Favoritas (1)' }),
+    );
+    expect(screen.getByText('Receta 2')).toBeVisible();
+    expect(screen.queryByText('Receta 1')).toBeNull();
+    await user.click(
+      screen.getByRole('button', { name: 'Favorita: Receta 2' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo');
+  });
+
   it('olvida la búsqueda al cerrar la sesión', () => {
     useRecipeListStore.setState({ page: 3 });
     act(() => useAuthStore.setState({ token: null, user: null }));
@@ -120,12 +141,12 @@ describe('lista de recetas', () => {
     const user = userEvent.setup();
     render(<RecipesPage />);
 
-    await user.click(await screen.findByRole('button', { name: /Yen/ }));
+    await user.click(await screen.findByRole('button', { name: /^Yen/ }));
     expect(screen.getByText('Sancocho')).toBeVisible();
     expect(screen.queryByText('Hogao')).toBeNull();
-    await user.click(screen.getByRole('button', { name: /Todas/ }));
+    await user.click(screen.getByRole('button', { name: /^Todas/ }));
     expect(screen.getByText('Hogao')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: /Ego/ }));
+    await user.click(screen.getByRole('button', { name: /^Ego/ }));
 
     await user.type(screen.getByLabelText('Buscar por nombre'), 'arepa');
     await user.type(screen.getByLabelText('Buscar por nombre'), '{Enter}');
@@ -346,6 +367,24 @@ describe('detalle de una receta', () => {
   beforeEach(() => {
     signIn('USER');
     params = { id: 'rec-1' };
+  });
+
+  it('abre el modo cocina y vuelve a la receta', async () => {
+    routeFetch({
+      'GET /recipes/rec-1': jsonResponse({
+        ...recipeDetail,
+        instructions: '1. Picar\n2. Servir',
+      }),
+    });
+    const user = userEvent.setup();
+    render(<RecipeDetailPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Cocinar' }));
+    expect(screen.getByRole('dialog', { name: /Cocinando/ })).toBeVisible();
+    await user.click(
+      screen.getByRole('button', { name: 'Salir del modo cocina' }),
+    );
+    expect(screen.queryByRole('dialog', { name: /Cocinando/ })).toBeNull();
   });
 
   it('muestra los macros y los ingredientes', async () => {

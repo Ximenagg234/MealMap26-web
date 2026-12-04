@@ -64,6 +64,9 @@ La barra inferior flota, redondeada y translúcida, con la sección activa en un
 Los dibujos propios (por ahora, las tarjetas de procedencia de las recetas) van en trazo matcha
 grueso con una mancha lima corrida, un poco torcidos, y sus rótulos en Sniglet 400.
 
+Cada receta tiene un corazón de favorita (rojo al marcar). El detalle ofrece **Cocinar**
+(mandarina): un paso a la vez sobre fondo oscuro, con temporizador cuando el paso dice cuánto.
+
 ### 3.2 Tipografía
 
 - **Titulares de impacto (hero, onboarding, secciones editoriales):** serif con carácter (p. ej. *Fraunces*, *DM Serif Display* o *Playfair Display*). Usar con moderación, 1 por pantalla.
