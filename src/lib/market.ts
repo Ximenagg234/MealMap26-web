@@ -1,4 +1,11 @@
-import type { RecipeDetail, RecipeLine, Unit } from './catalog';
+import {
+  INGREDIENT_TYPE_LABELS,
+  INGREDIENT_TYPES,
+  type Ingredient,
+  type RecipeDetail,
+  type RecipeLine,
+  type Unit,
+} from './catalog';
 import { mealOf, type MealId } from './market-sections';
 
 // Una receta elegida para el mercado, con sus líneas guardadas para no volver a pedirlas
@@ -79,4 +86,17 @@ export function buildMarketList(
           : Math.max(1, Math.round(item.quantity)),
     }))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
+}
+
+// Agrupa por pasillo; lo que aún no se sabe de qué tipo es queda junto al final
+export function groupByAisle(items: MarketItem[], catalog: Ingredient[]) {
+  const types = new Map(catalog.map(({ id, type }) => [id, type]));
+  const aisles = INGREDIENT_TYPES.map((type) => ({
+    title: INGREDIENT_TYPE_LABELS[type],
+    items: items.filter((item) => types.get(item.ingredientId) === type),
+  }));
+  const rest = items.filter((item) => !types.has(item.ingredientId));
+  return [...aisles, { title: 'Otros', items: rest }].filter(
+    (aisle) => aisle.items.length > 0,
+  );
 }

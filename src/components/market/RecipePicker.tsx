@@ -39,7 +39,7 @@ export function RecipePicker({ picks, onAdd, onRemove }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-5 gap-2">
         {MEAL_SECTIONS.map(({ id, label, emoji }) => {
           const count = picks.filter((pick) => pick.meal === id).length;
           return (
@@ -48,17 +48,19 @@ export function RecipePicker({ picks, onAdd, onRemove }: Props) {
               type="button"
               aria-expanded={open === id}
               onClick={() => toggle(id)}
-              className={`flex flex-col items-center gap-1 rounded-card border-2 p-3 text-center shadow-soft transition duration-200 last:col-span-2 sm:last:col-span-4 ${
+              className={`flex flex-col items-center gap-1 rounded-button border-2 px-0.5 py-2 text-center shadow-soft transition duration-200 ${
                 open === id
                   ? 'border-focus bg-soft'
                   : 'border-transparent bg-card hover:bg-soft'
               }`}
             >
-              <span aria-hidden className="text-3xl leading-none">
+              <span aria-hidden className="text-2xl leading-none">
                 {emoji}
               </span>
-              <span className="font-semibold">{label}</span>
-              <span className="text-sm text-muted">
+              <span className="text-[0.65rem] font-semibold whitespace-nowrap sm:text-xs">
+                {id === 'pastry' ? 'Dulces' : label}
+              </span>
+              <span className="sr-only">
                 {count === 0
                   ? 'Elegir recetas'
                   : `${count} ${count === 1 ? 'elegida' : 'elegidas'}`}

@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { FoodImage } from '@/components/ui/FoodImage';
 import { Logo } from '@/components/brand/Logo';
 import { GuestOnly } from './GuestOnly';
+
+// Foto de uso libre, la misma familia que las portadas del recetario
+const COVER =
+  'https://images.pexels.com/photos/33775636/pexels-photo-33775636.jpeg?auto=compress&cs=tinysrgb&w=1200';
 
 type AuthCardProps = {
   title: string;
@@ -20,6 +25,7 @@ export function AuthCard({
     <GuestOnly>
       <main className="grid min-h-dvh place-items-center px-5 py-8">
         <div className="flex w-full max-w-md flex-col gap-6">
+          <FoodImage url={COVER} className="h-52 w-full rounded-sheet" />
           <Link href="/" className="self-center rounded-button">
             <Logo />
           </Link>

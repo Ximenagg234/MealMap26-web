@@ -10,6 +10,7 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { MacroDots } from '@/components/recipes/MacroDots';
 import { RecipeName } from '@/components/recipes/RecipeName';
+import { FoodImage } from '@/components/ui/FoodImage';
 import { formatNumber } from '@/lib/catalog';
 import { MEAL_LABELS, type MealType, type PlanMeal } from '@/lib/meal-plan';
 
@@ -33,9 +34,15 @@ export function DayMeals({ meals }: { meals: PlanMeal[] }) {
               href={`/recetas/${recipe.id}`}
               className="flex h-full items-center gap-4 rounded-card bg-card p-4 shadow-soft transition duration-200 hover:bg-soft"
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-soft">
-                <Icon aria-hidden className="size-5" />
-              </span>
+              <FoodImage
+                url={recipe.imageUrl}
+                className="size-16 shrink-0 rounded-button"
+                fallback={
+                  <span className="grid size-16 shrink-0 place-items-center rounded-button bg-soft">
+                    <Icon aria-hidden className="size-5" />
+                  </span>
+                }
+              />
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex items-center gap-1 text-sm text-muted">
                   <span className="font-semibold">{MEAL_LABELS[mealType]}</span>

@@ -11,10 +11,11 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import type { RecipeDetail } from '@/lib/catalog';
 import { formatLineAmount, type MeasureSystem } from '@/lib/cups';
 import { ingredientEmoji } from '@/lib/ingredient-visuals';
-import { buildMarketList } from '@/lib/market';
+import { buildMarketList, groupByAisle } from '@/lib/market';
 import { MEAL_SECTIONS, type MealId } from '@/lib/market-sections';
 import { recipeLabel } from '@/lib/recipe-name';
 import { authRequest } from '@/stores/auth-store';
+import { useIngredientsStore } from '@/stores/catalog-stores';
 import { errorMessage } from '@/stores/create-resource-store';
 import { useFridgeStore } from '@/stores/fridge-store';
 import { useMarketStore } from '@/stores/market-store';
@@ -61,13 +62,15 @@ export default function MarketPage() {
   const market = useMarketStore();
   const fridge = useFridgeStore();
   const { load: loadFridge } = fridge;
+  const { items: catalog, load: loadCatalog } = useIngredientsStore();
 
   const [measure, setMeasure] = useState<MeasureSystem>('g');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void loadFridge();
-  }, [loadFridge]);
+    void loadCatalog('');
+  }, [loadFridge, loadCatalog]);
 
   const addRecipe = async (id: string, meal: MealId) => {
     setError(null);
@@ -84,6 +87,7 @@ export default function MarketPage() {
     { adults: market.adults, children: market.children },
   );
   const toBuy = items.filter((item) => !item.inFridge);
+  const done = toBuy.filter((item) => market.bought.includes(item.key)).length;
   const have = items.filter((item) => item.inFridge);
   const groups = [
     ...MEAL_SECTIONS,
@@ -185,42 +189,62 @@ export default function MarketPage() {
               ¡Ya tienes todo en la nevera para estas recetas!
             </p>
           ) : (
-            <ul className="divide-y divide-border rounded-card border border-border bg-card">
-              {toBuy.map((item) => {
-                const checked = market.bought.includes(item.key);
-                const amount = formatLineAmount(
-                  item.quantity,
-                  item.unit,
-                  item.gramsPerCup,
-                  measure,
-                  item.quantity,
-                );
-                return (
-                  <li key={item.key}>
-                    <label className="flex cursor-pointer items-center gap-3 p-4">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => market.toggleBought(item.key)}
-                        aria-label={`${amount} de ${item.name}`}
-                        className="size-5 shrink-0 accent-primary"
-                      />
-                      <span aria-hidden className="text-xl">
-                        {ingredientEmoji(item.name)}
-                      </span>
-                      <span
-                        className={`flex-1 break-words ${checked ? 'text-muted line-through' : 'font-semibold'}`}
-                      >
-                        {item.name}
-                      </span>
-                      <span className="shrink-0 font-bold tabular-nums">
-                        {amount}
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <div className="flex flex-col gap-2 rounded-card bg-card p-4 shadow-soft">
+                <p className="text-sm font-semibold">
+                  {done} de {toBuy.length} listos
+                </p>
+                <progress
+                  aria-label="Avance de las compras"
+                  value={done}
+                  max={toBuy.length}
+                  className="h-2 w-full accent-focus"
+                />
+              </div>
+              {groupByAisle(toBuy, catalog).map((aisle) => (
+                <div key={aisle.title} className="flex flex-col gap-2">
+                  <h3 className="text-sm font-semibold tracking-wide text-muted uppercase">
+                    {aisle.title}
+                  </h3>
+                  <ul className="divide-y divide-border rounded-card bg-card shadow-soft">
+                    {aisle.items.map((item) => {
+                      const checked = market.bought.includes(item.key);
+                      const amount = formatLineAmount(
+                        item.quantity,
+                        item.unit,
+                        item.gramsPerCup,
+                        measure,
+                        item.quantity,
+                      );
+                      return (
+                        <li key={item.key}>
+                          <label className="flex cursor-pointer items-center gap-3 p-4">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => market.toggleBought(item.key)}
+                              aria-label={`${amount} de ${item.name}`}
+                              className="size-5 shrink-0 accent-primary"
+                            />
+                            <span aria-hidden className="text-xl">
+                              {ingredientEmoji(item.name)}
+                            </span>
+                            <span
+                              className={`flex-1 break-words ${checked ? 'text-muted line-through' : 'font-semibold'}`}
+                            >
+                              {item.name}
+                            </span>
+                            <span className="shrink-0 font-bold tabular-nums">
+                              {amount}
+                            </span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </>
           )}
 
           {have.length > 0 && (

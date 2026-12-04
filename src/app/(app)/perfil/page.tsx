@@ -18,7 +18,13 @@ export default function ProfilePage() {
   return (
     <>
       <PageHeader title="Perfil" />
-      <section className="flex flex-col items-start gap-3 rounded-card bg-card p-6 shadow-soft">
+      <section className="flex flex-col items-center gap-3 rounded-card bg-card p-6 text-center shadow-soft">
+        <span
+          aria-hidden
+          className="grid size-20 place-items-center rounded-full border-4 border-focus bg-accent font-logo text-3xl text-on-accent uppercase"
+        >
+          {user.email.slice(0, 2)}
+        </span>
         <p className="font-semibold break-all">{user.email}</p>
         <p className="rounded-full bg-soft px-3 py-1 text-sm font-semibold">
           {ROLE_LABELS[user.role]}

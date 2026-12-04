@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { IngredientPicker } from '@/components/fridge/IngredientPicker';
 import { MacroBadges } from '@/components/recipes/MacroBadges';
 import { RecipeName } from '@/components/recipes/RecipeName';
+import { FoodImage } from '@/components/ui/FoodImage';
 import { Alert } from '@/components/ui/Alert';
 import { DataState } from '@/components/ui/DataState';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -129,6 +130,10 @@ export default function FridgePage() {
                   key={recipe.id}
                   className="flex flex-col gap-2 rounded-card bg-card p-4 shadow-soft"
                 >
+                  <FoodImage
+                    url={recipe.imageUrl}
+                    className="h-40 w-full rounded-button"
+                  />
                   <Link
                     href={`/recetas/${recipe.id}`}
                     className="text-lg font-semibold underline-offset-4 hover:underline"

@@ -8,6 +8,7 @@ export type PlanRecipe = Macros & {
   id: string;
   name: string;
   prepTimeMinutes: number;
+  imageUrl?: string | null;
 };
 
 export type PlanMeal = { mealType: MealType; recipe: PlanRecipe };
