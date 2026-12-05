@@ -27,7 +27,10 @@ export const metadata: Metadata = {
   description:
     'Planifica tus comidas con lo que tienes y compra solo lo necesario.',
   // Ícono para "Agregar a pantalla de inicio" en iPhone (el resto sale del manifiesto)
-  icons: { apple: '/icons/apple-touch-icon.png' },
+  icons: {
+    icon: '/icon.png',
+    apple: '/icons/apple-touch-icon.png',
+  },
   appleWebApp: { capable: true, title: 'Antojo', statusBarStyle: 'default' },
 };
 
