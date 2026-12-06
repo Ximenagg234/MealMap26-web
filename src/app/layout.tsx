@@ -22,7 +22,11 @@ const sniglet = Sniglet({
   weight: ['400', '800'],
 });
 
+// Dirección pública: con ella las vistas previas al compartir el enlace llevan la URL completa
+const SITE_URL = 'https://meal-map26-propio.vercel.app';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Antojo',
   description:
     'Planifica tus comidas con lo que tienes y compra solo lo necesario.',
@@ -30,6 +34,13 @@ export const metadata: Metadata = {
   icons: {
     icon: '/icon.png',
     apple: '/icons/apple-touch-icon.png',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'Antojo',
+    locale: 'es_CO',
+    title: 'Antojo',
+    description: 'Recetas de la familia, tu plan de comidas y tu mercado.',
   },
   appleWebApp: { capable: true, title: 'Antojo', statusBarStyle: 'default' },
 };

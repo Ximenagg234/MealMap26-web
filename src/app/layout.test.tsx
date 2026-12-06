@@ -23,6 +23,13 @@ describe('RootLayout', () => {
     expect(metadata.title).toBe('Antojo');
   });
 
+  it('define la vista previa al compartir el enlace', () => {
+    expect(String(metadata.metadataBase)).toBe(
+      'https://meal-map26-propio.vercel.app/',
+    );
+    expect(metadata.openGraph).toMatchObject({ siteName: 'Antojo' });
+  });
+
   it('prepara la instalación como aplicación', () => {
     expect(metadata.appleWebApp).toMatchObject({ capable: true });
     expect(metadata.icons).toMatchObject({
